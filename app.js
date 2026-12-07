@@ -439,6 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderProducts();
   ShopApp.updateDashboard();
 });
+
 /* =====================================
    SALES PAGE - ONE CUSTOMER, ONE TRANSACTION
 ===================================== */
