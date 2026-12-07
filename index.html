@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Shop Record System</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f4f9;
+      color: #172033;
+    }
+
+    header {
+      background: #101827;
+      color: white;
+      padding: 24px 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 23px;
+    }
+
+    header p {
+      color: #bdc7d8;
+      font-size: 13px;
+    }
+
+    main {
+      padding: 18px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .welcome {
+      margin-bottom: 20px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #0000000b;
+    }
+
+    .card p {
+      color: #687386;
+      font-size: 13px;
+    }
+
+    .card h2 {
+      font-size: 22px;
+      margin: 8px 0;
+    }
+
+    .section {
+      background: white;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 12px;
+    }
+
+    .section button {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #1769e0;
+      color: white;
+      font-size: 15px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #687386;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>SHOP RECORD SYSTEM</h1>
+    <p>Inventory • Sales • Employees</p>
+  </header>
+
+  <main>
+    <div class="welcome">
+      <h2>Welcome, Admin</h2>
+      <p>Your shop management dashboard.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <p>Total Products</p>
+        <h2 id="products">0</h2>
+      </div>
+
+      <div class="card">
+        <p>Today's Sales</p>
+        <h2 id="sales">UGX 0</h2>
+      </div>
+
+      <div class="card">
+        <p>Employees</p>
+        <h2 id="employees">0</h2>
+      </div>
+
+      <div class="card">
+        <p>Low Stock</p>
+        <h2 id="lowstock">0</h2>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Quick Actions</h3>
+      <button onclick="alert('Product management coming next!')">
+        Manage Products
+      </button>
+      <button onclick="alert('Sales management coming next!')">
+        Record a Sale
+      </button>
+      <button onclick="alert('Employee management coming next!')">
+        Manage Employees
+      </button>
+      <button onclick="alert('Sales history coming next!')">
+        View Sales History
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    Shop Record System © 2026
+  </footer>
+
+</body>
+</html>
