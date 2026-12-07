@@ -131,6 +131,44 @@
       </div>
     </div>
 
+
+<div class="section">
+  <h3>Register New Product</h3>
+
+  <form id="productForm">
+
+    <label>Product Name</label>
+    <input id="productName" type="text"
+      placeholder="e.g. Blue Pen" required>
+
+    <label>Buying Price (UGX)</label>
+    <input id="buyPrice" type="number"
+      min="0" placeholder="Buying price" required>
+
+    <label>Selling Price (UGX)</label>
+    <input id="sellPrice" type="number"
+      min="0" placeholder="Selling price" required>
+
+    <label>Quantity</label>
+    <input id="productQuantity" type="number"
+      min="1" placeholder="Available quantity" required>
+
+    <label>Barcode</label>
+    <input id="productBarcode" type="text"
+      placeholder="Enter barcode or leave blank">
+
+    <button type="submit">Save Product</button>
+
+  </form>
+</div>
+
+<div class="section">
+  <h3>Registered Products</h3>
+  <div id="productList">
+    No products registered yet.
+  </div>
+</div>
+
     <div class="section">
       <h3>Quick Actions</h3>
       <button onclick="alert('Product management coming next!')">
