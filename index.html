@@ -141,6 +141,27 @@
       placeholder="e.g. Blue Pen" required>
 
     <label>Buying Price (UGX)</label>
+    
+<label>Unit of measurement</label>
+<select id="productUnit" required>
+  <option value="piece">Piece</option>
+  <option value="pair">Pair</option>
+  <option value="bottle">Bottle</option>
+  <option value="packet">Packet</option>
+  <option value="loaf">Loaf</option>
+  <option value="bar">Bar</option>
+  <option value="kg">Kilogram (kg)</option>
+  <option value="g">Gram (g)</option>
+  <option value="ml">Millilitre (ml)</option>
+  <option value="litre">Litre (L)</option>
+  <option value="box">Box</option>
+  <option value="carton">Carton</option>
+  <option value="custom">Other</option>
+</select>
+
+<label>Size / description (optional)</label>
+<input id="productSize" type="text"
+  placeholder="e.g. 500ml, 1kg, large">
     <input id="buyPrice" type="number"
       min="0" placeholder="Buying price" required>
 
