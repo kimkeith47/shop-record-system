@@ -439,3 +439,318 @@ document.addEventListener("DOMContentLoaded", () => {
   renderProducts();
   ShopApp.updateDashboard();
 });
+/* =====================================
+   SALES PAGE - ONE CUSTOMER, ONE TRANSACTION
+===================================== */
+
+let salesCart = [];
+
+function setupSalesPage() {
+  const productSection = document.getElementById("productList")
+    ?.closest(".section");
+
+  if (!productSection || document.getElementById("salesSection")) return;
+
+  productSection.insertAdjacentHTML("afterend", `
+    <div class="section" id="salesSection">
+      <h3>New Sale</h3>
+      <p>Scan or enter each item's unique barcode.</p>
+
+      <form id="saleBarcodeForm">
+        <input
+          id="saleBarcode"
+          type="text"
+          placeholder="Enter or scan barcode"
+          autocomplete="off"
+          required
+          style="width:100%;padding:14px;border:1px solid #ccc;border-radius:8px;"
+        >
+        <button type="submit">Add Item to Basket</button>
+      </form>
+
+      <h3>Customer's Basket</h3>
+      <div id="saleBasket">No items added yet.</div>
+
+      <h3 id="saleTotal">Total: UGX 0</h3>
+
+      <label for="saleAmountPaid">Amount Paid (UGX)</label>
+      <input
+        id="saleAmountPaid"
+        type="number"
+        min="0"
+        placeholder="Enter amount paid"
+        style="width:100%;padding:14px;border:1px solid #ccc;border-radius:8px;"
+      >
+
+      <h3 id="saleChange">Change: UGX 0</h3>
+
+      <button id="completeSaleButton" type="button">
+        Complete One Sale
+      </button>
+
+      <p id="saleMessage"></p>
+
+      <hr>
+      <h3>Recent Sales</h3>
+      <div id="salesHistory">No sales recorded yet.</div>
+    </div>
+  `);
+
+  const barcodeForm = document.getElementById("saleBarcodeForm");
+
+  barcodeForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const input = document.getElementById("saleBarcode");
+    const barcode = input.value.trim();
+
+    addItemToBasket(barcode);
+
+    input.value = "";
+    input.focus();
+  });
+
+  document.getElementById("saleAmountPaid")
+    .addEventListener("input", updateSaleTotals);
+
+  document.getElementById("completeSaleButton")
+    .addEventListener("click", completeSale);
+
+  document.getElementById("saleBasket")
+    .addEventListener("click", event => {
+      const button = event.target.closest("[data-remove]");
+      if (!button) return;
+
+      const index = Number(button.dataset.remove);
+      salesCart.splice(index, 1);
+      renderSalesBasket();
+    });
+
+  // Connect the existing Quick Action button.
+  document.querySelectorAll("button").forEach(button => {
+    if (button.textContent.trim() === "Record a Sale") {
+      button.removeAttribute("onclick");
+      button.addEventListener("click", () => {
+        document.getElementById("salesSection")
+          .scrollIntoView({ behavior: "smooth" });
+        document.getElementById("saleBarcode").focus();
+      });
+    }
+  });
+
+  renderSalesBasket();
+  renderSalesHistory();
+}
+
+function addItemToBasket(barcode) {
+  const data = ShopApp.getData();
+
+  const item = data.items.find(
+    product => product.barcode === barcode
+  );
+
+  if (!item) {
+    alert("Barcode not found. Check the barcode and try again.");
+    return;
+  }
+
+  if (item.status !== "in_stock") {
+    alert("This item has already been sold.");
+    return;
+  }
+
+  if (salesCart.some(cartItem => cartItem.id === item.id)) {
+    alert("This item is already in the basket.");
+    return;
+  }
+
+  salesCart.push({
+    id: item.id,
+    barcode: item.barcode,
+    name: item.name,
+    size: item.size || item.unit,
+    price: Number(item.sellPrice)
+  });
+
+  renderSalesBasket();
+}
+
+function renderSalesBasket() {
+  const basket = document.getElementById("saleBasket");
+  if (!basket) return;
+
+  if (!salesCart.length) {
+    basket.textContent = "No items added yet.";
+    updateSaleTotals();
+    return;
+  }
+
+  basket.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr>
+            <th align="left">Item</th>
+            <th align="left">Price</th>
+            <th>Remove</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${salesCart.map((item, index) => `
+            <tr>
+              <td style="padding:9px 3px;">
+                <strong>${escapeText(item.name)}</strong><br>
+                <small>${escapeText(item.size)}</small><br>
+                <small>${escapeText(item.barcode)}</small>
+              </td>
+              <td>UGX ${item.price.toLocaleString()}</td>
+              <td>
+                <button type="button" data-remove="${index}"
+                  style="background:#dc2626;padding:8px;">
+                  Remove
+                </button>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  updateSaleTotals();
+}
+
+function updateSaleTotals() {
+  const total = salesCart.reduce(
+    (sum, item) => sum + item.price, 0
+  );
+
+  const paid = Number(
+    document.getElementById("saleAmountPaid")?.value
+  ) || 0;
+
+  const totalElement = document.getElementById("saleTotal");
+  const changeElement = document.getElementById("saleChange");
+
+  if (totalElement) {
+    totalElement.textContent =
+      "Total: UGX " + total.toLocaleString();
+  }
+
+  if (changeElement) {
+    changeElement.textContent =
+      "Change: UGX " +
+      Math.max(0, paid - total).toLocaleString();
+  }
+}
+
+function completeSale() {
+  if (!salesCart.length) {
+    alert("Add items to the basket first.");
+    return;
+  }
+
+  const data = ShopApp.getData();
+
+  const total = salesCart.reduce(
+    (sum, item) => sum + item.price, 0
+  );
+
+  const paid = Number(
+    document.getElementById("saleAmountPaid").value
+  );
+
+  if (!Number.isFinite(paid) || paid < total) {
+    alert("The amount paid is not enough.");
+    return;
+  }
+
+  // Confirm every item is still available.
+  for (const cartItem of salesCart) {
+    const item = data.items.find(
+      product => product.id === cartItem.id
+    );
+
+    if (!item || item.status !== "in_stock") {
+      alert("An item is no longer available. Please check the basket.");
+      return;
+    }
+  }
+
+  const receipt = "SALE-" + Date.now();
+
+  const soldItems = salesCart.map(cartItem => {
+    const item = data.items.find(
+      product => product.id === cartItem.id
+    );
+
+    item.status = "sold";
+    item.soldAt = new Date().toISOString();
+    item.receipt = receipt;
+
+    return {
+      id: item.id,
+      barcode: item.barcode,
+      name: item.name,
+      size: item.size || item.unit,
+      price: Number(item.sellPrice)
+    };
+  });
+
+  const sale = {
+    receipt,
+    date: new Date().toISOString(),
+    items: soldItems,
+    total,
+    paid,
+    change: paid - total
+  };
+
+  data.sales.push(sale);
+  ShopApp.saveData(data);
+
+  alert(
+    "Sale completed successfully!\n" +
+    "Receipt: " + receipt + "\n" +
+    "Total: UGX " + total.toLocaleString() + "\n" +
+    "Change: UGX " + (paid - total).toLocaleString()
+  );
+
+  salesCart = [];
+
+  document.getElementById("saleAmountPaid").value = "";
+  document.getElementById("saleMessage").textContent =
+    "Sale completed. Ready for the next customer.";
+
+  renderSalesBasket();
+  renderSalesHistory();
+  renderProducts();
+  ShopApp.updateDashboard();
+}
+
+function renderSalesHistory() {
+  const history = document.getElementById("salesHistory");
+  if (!history) return;
+
+  const data = ShopApp.getData();
+  const sales = [...data.sales].reverse().slice(0, 10);
+
+  if (!sales.length) {
+    history.textContent = "No sales recorded yet.";
+    return;
+  }
+
+  history.innerHTML = sales.map(sale => `
+    <div style="padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px;">
+      <strong>${escapeText(sale.receipt)}</strong>
+      <p>${new Date(sale.date).toLocaleString()}</p>
+      <p>Items: ${sale.items.length}</p>
+      <p>Total: UGX ${Number(sale.total).toLocaleString()}</p>
+      <p>Paid: UGX ${Number(sale.paid).toLocaleString()}</p>
+      <p>Change: UGX ${Number(sale.change).toLocaleString()}</p>
+    </div>
+  `).join("");
+}
+
+// Start the Sales page after the existing page setup.
+document.addEventListener("DOMContentLoaded", setupSalesPage);
