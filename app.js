@@ -1,124 +1,262 @@
 
-/* =================================
+/* =========================================
    SHOP RECORD SYSTEM
-   Main JavaScript Application
-================================= */
+   Individual item inventory and barcodes
+========================================= */
 
 const ShopApp = {
 
+  // Read saved shop data and migrate older records
   getData() {
+    let data;
+
     try {
-      return JSON.parse(
-        localStorage.getItem("shopData")
-      ) || {
-        products: [],
-        sales: [],
-        employees: []
-      };
-    } catch {
-      return {
-        products: [],
-        sales: [],
-        employees: []
-      };
+      data = JSON.parse(localStorage.getItem("shopData")) || {};
+    } catch (error) {
+      data = {};
     }
+
+    if (!Array.isArray(data.sales)) data.sales = [];
+    if (!Array.isArray(data.employees)) data.employees = [];
+
+    // Convert older quantity-based products into individual items
+    if (!Array.isArray(data.items)) {
+      data.items = [];
+      data.nextBarcode = 1;
+
+      const oldProducts = Array.isArray(data.products)
+        ? data.products
+        : [];
+
+      oldProducts.forEach(product => {
+        const quantity = Math.max(
+          0,
+          Math.floor(Number(product.quantity) || 0)
+        );
+
+        for (let i = 0; i < quantity; i++) {
+          const code = this.generateCode(data);
+
+          data.items.push({
+            id: code,
+            barcode: code,
+            name: product.name || "Unnamed product",
+            unit: product.unit || "piece",
+            size: product.size || "",
+            buyPrice: Number(product.buyPrice) || 0,
+            sellPrice: Number(
+              product.sellPrice || product.price
+            ) || 0,
+            status: "in_stock",
+            createdAt: new Date().toISOString()
+          });
+        }
+      });
+
+      delete data.products;
+      this.saveData(data);
+    }
+
+    // Repair missing or repeated barcodes in existing item records
+    const usedCodes = new Set();
+    let highestNumber = 0;
+
+    data.items.forEach(item => {
+      if (!item || typeof item !== "object") return;
+
+      const existingCode = String(item.barcode || "");
+      const match = existingCode.match(/(\d+)$/);
+
+      if (match) {
+        highestNumber = Math.max(
+          highestNumber,
+          Number(match[1])
+        );
+      }
+    });
+
+    data.nextBarcode = Math.max(
+      Number(data.nextBarcode) || 1,
+      highestNumber + 1
+    );
+
+    data.items.forEach(item => {
+      if (!item || typeof item !== "object") return;
+
+      let code = String(item.barcode || item.id || "");
+
+      if (!code || usedCodes.has(code)) {
+        code = this.generateCode(data);
+      }
+
+      item.id = code;
+      item.barcode = code;
+      item.name = item.name || "Unnamed product";
+      item.unit = item.unit || "piece";
+      item.size = item.size || "";
+      item.buyPrice = Number(item.buyPrice) || 0;
+      item.sellPrice = Number(
+        item.sellPrice || item.price
+      ) || 0;
+      item.status = item.status || "in_stock";
+
+      usedCodes.add(code);
+    });
+
+    this.saveData(data);
+    return data;
+  },
+
+  // Create a new barcode that has never been used
+  generateCode(data) {
+    let code;
+
+    do {
+      code = "ITEM-" +
+        String(data.nextBarcode++).padStart(6, "0");
+    } while (
+      data.items.some(item => item.barcode === code)
+    );
+
+    return code;
   },
 
   saveData(data) {
-    localStorage.setItem(
-      "shopData",
-      JSON.stringify(data)
-    );
+    localStorage.setItem("shopData", JSON.stringify(data));
   },
 
-  addProduct(name, buyPrice, sellPrice, quantity, barcode) {
+  // Register a product as separate physical items
+  addProduct(name, unit, size, buyPrice, sellPrice, quantity) {
     const data = this.getData();
 
-    const product = {
-      id: Date.now(),
-      name,
-      buyPrice: Number(buyPrice),
-      price: Number(sellPrice),
-      quantity: Number(quantity),
-      barcode: barcode || "SHOP" + Date.now(),
-      createdAt: new Date().toISOString()
-    };
+    for (let i = 0; i < quantity; i++) {
+      const code = this.generateCode(data);
 
-    if (data.products.some(p => p.barcode === product.barcode)) {
-      throw new Error("Barcode already exists.");
+      data.items.push({
+        id: code,
+        barcode: code,
+        name: name,
+        unit: unit,
+        size: size,
+        buyPrice: buyPrice,
+        sellPrice: sellPrice,
+        status: "in_stock",
+        createdAt: new Date().toISOString()
+      });
     }
 
-    data.products.push(product);
     this.saveData(data);
-
-    return product;
   },
 
-  recordSale(productId, quantity, amountPaid) {
+  // Sell one individual item using its barcode
+  recordSale(barcode, amountPaid) {
     const data = this.getData();
 
-    const product = data.products.find(
-      p => p.id === Number(productId)
+    const item = data.items.find(
+      product => product.barcode === barcode
     );
 
-    if (!product) throw new Error("Product not found.");
+    if (!item) {
+      throw new Error("Barcode not found.");
+    }
 
-    quantity = Number(quantity);
+    if (item.status !== "in_stock") {
+      throw new Error("This item has already been sold.");
+    }
+
     amountPaid = Number(amountPaid);
+    const total = item.sellPrice;
 
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-      throw new Error("Invalid quantity.");
+    if (!Number.isFinite(amountPaid) || amountPaid < total) {
+      throw new Error("Payment is not enough.");
     }
 
-    if (product.quantity < quantity) {
-      throw new Error("Insufficient stock.");
-    }
-
-    const total = product.price * quantity;
-
-    if (amountPaid < total) {
-      throw new Error("Insufficient payment.");
-    }
-
-    product.quantity -= quantity;
+    item.status = "sold";
+    item.soldAt = new Date().toISOString();
 
     const sale = {
       id: Date.now(),
-      productId: product.id,
-      productName: product.name,
-      quantity,
-      total,
-      amountPaid,
+      barcode: item.barcode,
+      productName: item.name,
+      unit: item.unit,
+      size: item.size,
+      quantity: 1,
+      total: total,
+      amountPaid: amountPaid,
       change: amountPaid - total,
       date: new Date().toISOString()
     };
 
     data.sales.push(sale);
     this.saveData(data);
-
     this.updateDashboard();
 
     return sale;
   },
 
+  // Calculate dashboard figures
   getStats() {
     const data = this.getData();
     const today = new Date().toDateString();
 
+    const availableItems = data.items.filter(
+      item => item.status === "in_stock"
+    );
+
+    const groups = this.groupItems(data.items);
+
     const todaySales = data.sales
-      .filter(s =>
-        new Date(s.date).toDateString() === today
+      .filter(sale =>
+        new Date(sale.date).toDateString() === today
       )
-      .reduce((sum, s) => sum + s.total, 0);
+      .reduce(
+        (sum, sale) => sum + Number(sale.total || 0),
+        0
+      );
+
+    const lowStock = Object.values(groups).filter(group =>
+      group.items.filter(item =>
+        item.status === "in_stock"
+      ).length <= 5
+    ).length;
 
     return {
-      products: data.products.length,
+      products: Object.keys(groups).length,
       sales: todaySales,
       employees: data.employees.length,
-      lowStock: data.products.filter(
-        p => p.quantity <= 5
-      ).length
+      lowstock: lowStock,
+      items: availableItems.length
     };
+  },
+
+  // Group identical product types into one card
+  groupItems(items) {
+    const groups = {};
+
+    items.forEach(item => {
+      const key = JSON.stringify([
+        item.name,
+        item.unit,
+        item.size,
+        item.buyPrice,
+        item.sellPrice
+      ]);
+
+      if (!groups[key]) {
+        groups[key] = {
+          name: item.name,
+          unit: item.unit,
+          size: item.size,
+          buyPrice: item.buyPrice,
+          sellPrice: item.sellPrice,
+          items: []
+        };
+      }
+
+      groups[key].items.push(item);
+    });
+
+    return groups;
   },
 
   updateDashboard() {
@@ -132,14 +270,14 @@ const ShopApp = {
     update("products", stats.products);
     update("sales", "UGX " + stats.sales.toLocaleString());
     update("employees", stats.employees);
-    update("lowstock", stats.lowStock);
+    update("lowstock", stats.lowstock);
   }
 };
 
 
-/* =================================
-   SECURITY: DISPLAY PRODUCT TEXT
-================================= */
+/* =========================================
+   SAFE TEXT DISPLAY
+========================================= */
 
 function escapeProductText(value) {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -152,9 +290,9 @@ function escapeProductText(value) {
 }
 
 
-/* =================================
-   DISPLAY REGISTERED PRODUCTS
-================================= */
+/* =========================================
+   DISPLAY PRODUCTS AND INDIVIDUAL BARCODES
+========================================= */
 
 function renderProducts() {
   const data = ShopApp.getData();
@@ -162,54 +300,180 @@ function renderProducts() {
 
   if (!list) return;
 
-  if (data.products.length === 0) {
+  if (data.items.length === 0) {
     list.textContent = "No products registered yet.";
     return;
   }
 
-  list.innerHTML = data.products.map(product => `
-    <div style="
-      background:white;
-      padding:15px;
-      margin-bottom:12px;
-      border-radius:10px;
-      border:1px solid #ddd;
-    ">
-      <h3>${escapeProductText(product.name)}</h3>
+  const groups = ShopApp.groupItems(data.items);
 
-      <p>Buying price: UGX ${Number(product.buyPrice || 0).toLocaleString()}</p>
+  list.innerHTML = Object.values(groups).map((group, index) => {
+    const available = group.items.filter(
+      item => item.status === "in_stock"
+    ).length;
 
-      <p>Selling price: UGX ${Number(product.price).toLocaleString()}</p>
+    return `
+      <details style="
+        background:white;
+        padding:12px;
+        margin-bottom:12px;
+        border:1px solid #ddd;
+        border-radius:12px;
+        overflow:hidden;
+      ">
 
-      <p>Quantity: ${product.quantity}</p>
+        <summary style="cursor:pointer;font-weight:bold;">
+          ${escapeProductText(group.name)}
+          ${escapeProductText(group.size)}
+          (${escapeProductText(group.unit)})
+          — ${available} in stock
+        </summary>
 
-      <p>Barcode: ${escapeProductText(product.barcode)}</p>
+        <p>Buying price: UGX ${group.buyPrice.toLocaleString()}</p>
+        <p>Selling price: UGX ${group.sellPrice.toLocaleString()}</p>
+        <p>Total individual items: ${group.items.length}</p>
 
-      <svg id="barcode-${product.id}"></svg>
-    </div>
-  `).join("");
+        ${group.items.map(item => `
+          <div style="
+            border-top:1px solid #e5e7eb;
+            padding:12px 0;
+            width:100%;
+            overflow:hidden;
+          ">
 
-  data.products.forEach(product => {
+            <strong>${escapeProductText(item.id)}</strong>
+
+            <p style="margin:5px 0;">
+              Status:
+              <span style="
+                color:${item.status === "in_stock" ? "green" : "red"};
+                font-weight:bold;
+              ">
+                ${escapeProductText(item.status)}
+              </span>
+            </p>
+
+            <div style="width:100%;overflow:hidden;">
+              <svg
+                id="barcode-${escapeProductText(item.id)}"
+                style="display:block;max-width:100%;height:auto;"
+              ></svg>
+            </div>
+
+            <button
+              type="button"
+              onclick="printBarcode('${escapeProductText(item.id)}')"
+              style="
+                width:100%;
+                padding:10px;
+                margin-top:8px;
+                border:0;
+                border-radius:7px;
+                background:#1769e0;
+                color:white;
+                font-weight:bold;
+              "
+            >
+              Print This Barcode
+            </button>
+
+          </div>
+        `).join("")}
+
+      </details>
+    `;
+  }).join("");
+
+  // Draw every barcode separately
+  data.items.forEach(item => {
     const element = document.getElementById(
-      "barcode-" + product.id
+      "barcode-" + item.id
     );
 
     if (element && window.JsBarcode) {
-      JsBarcode(element, product.barcode, {
+      JsBarcode(element, item.barcode, {
         format: "CODE128",
-        width: 2,
-        height: 55,
+        width: 1.5,
+        height: 35,
         displayValue: true,
-        margin: 10
+        fontSize: 10,
+        margin: 3
       });
     }
   });
 }
 
 
-/* =================================
-   REGISTER NEW PRODUCTS
-================================= */
+/* =========================================
+   PRINT ONE INDIVIDUAL BARCODE
+========================================= */
+
+function printBarcode(itemId) {
+  const data = ShopApp.getData();
+
+  const item = data.items.find(
+    product => product.id === itemId
+  );
+
+  if (!item) {
+    alert("Item not found.");
+    return;
+  }
+
+  const barcodeElement = document.getElementById(
+    "barcode-" + itemId
+  );
+
+  if (!barcodeElement) {
+    alert("Barcode not available.");
+    return;
+  }
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("Please allow pop-ups to print.");
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Item Barcode</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          text-align: center;
+          padding: 20px;
+        }
+        svg {
+          max-width: 100%;
+          height: auto;
+        }
+      </style>
+    </head>
+    <body>
+      <h3>${escapeProductText(item.name)}</h3>
+      <p>${escapeProductText(item.size)} ${escapeProductText(item.unit)}</p>
+      <p>${escapeProductText(item.id)}</p>
+      ${barcodeElement.outerHTML}
+      <script>
+        window.onload = function() {
+          window.print();
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+
+/* =========================================
+   REGISTER PRODUCTS
+========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -220,39 +484,62 @@ document.addEventListener("DOMContentLoaded", () => {
       event.preventDefault();
 
       const name = document.getElementById("productName").value.trim();
-      const buyPrice = Number(document.getElementById("buyPrice").value);
-      const sellPrice = Number(document.getElementById("sellPrice").value);
-      const quantity = Number(document.getElementById("productQuantity").value);
-      const barcode = document.getElementById("productBarcode").value.trim();
 
-      if (!name || buyPrice < 0 || sellPrice <= 0 ||
-          !Number.isInteger(quantity) || quantity <= 0) {
+      const unit = document.getElementById("productUnit")
+        ? document.getElementById("productUnit").value
+        : "piece";
+
+      const size = document.getElementById("productSize")
+        ? document.getElementById("productSize").value.trim()
+        : "";
+
+      const buyPrice = Number(
+        document.getElementById("buyPrice").value
+      );
+
+      const sellPrice = Number(
+        document.getElementById("sellPrice").value
+      );
+
+      const quantity = Number(
+        document.getElementById("productQuantity").value
+      );
+
+      if (
+        !name ||
+        !Number.isFinite(buyPrice) ||
+        buyPrice < 0 ||
+        !Number.isFinite(sellPrice) ||
+        sellPrice <= 0 ||
+        !Number.isInteger(quantity) ||
+        quantity <= 0
+      ) {
         alert("Please enter valid product details.");
-        return;
-      }
-
-      if (sellPrice < buyPrice) {
-        alert("Selling price is below buying price.");
         return;
       }
 
       try {
         ShopApp.addProduct(
           name,
+          unit,
+          size,
           buyPrice,
           sellPrice,
-          quantity,
-          barcode
+          quantity
         );
 
         form.reset();
+
         renderProducts();
         ShopApp.updateDashboard();
 
-        alert("Product registered successfully!");
+        alert(
+          quantity +
+          " individual items registered. Each has its own barcode!"
+        );
 
       } catch (error) {
-        alert(error.message);
+        alert("Could not register product: " + error.message);
       }
     });
   }
@@ -261,6 +548,3 @@ document.addEventListener("DOMContentLoaded", () => {
   ShopApp.updateDashboard();
 
 });
-
- 
-
