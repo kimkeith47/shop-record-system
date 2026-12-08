@@ -774,3 +774,18 @@ function renderSalesHistory() {
 
 // Start the Sales page after the existing page setup.
 document.addEventListener("DOMContentLoaded", setupSalesPage);
+// LOGIN AND SIGN-UP SCREEN SWITCHING
+document.addEventListener("DOMContentLoaded", () => {
+  const loginBox = document.getElementById("loginBox");
+  const signupBox = document.getElementById("signupBox");
+
+  document.getElementById("showSignup").addEventListener("click", () => {
+    loginBox.hidden = true;
+    signupBox.hidden = false;
+  });
+
+  document.getElementById("showLogin").addEventListener("click", () => {
+    signupBox.hidden = true;
+    loginBox.hidden = false;
+  });
+});
