@@ -6,6 +6,26 @@
    Individual stock barcodes + batch printing
 ===================================== */
 
+/* APPWRITE CONNECTION */
+
+const appwriteClient = new Appwrite.Client()
+  .setEndpoint("https://nyc.cloud.appwrite.io/v1")
+  .setProject("6b178d1a0020d62ec972");
+
+const appwriteAccount = new Appwrite.Account(appwriteClient);
+const appwriteDatabases = new Appwrite.Databases(appwriteClient);
+
+const APPWRITE_DATABASE_ID = "6b178d92003569469733";
+
+const APPWRITE_COLLECTIONS = {
+  employees: "6b179fce0038a173d623",
+  products: "6b17a917003855f25e4e",
+  sales: "6b17ac9c0027b8806118",
+  stock: "6b17b0270006f5278c99",
+  settings: "6b17b1bd001e88030341"
+};
+
+/* END APPWRITE CONNECTION */
 const ShopApp = {
   getData() {
     let data;
