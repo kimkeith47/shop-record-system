@@ -287,60 +287,106 @@ body {
 </head>
 
 <body>
+
 <div id="authSection">
+  <div class="auth-card">
 
-  <div id="loginBox">
-    <h2>Shop Record System</h2>
-    <h3>Login</h3>
+    <div class="auth-brand">
+      <h1>SHOP RECORD</h1>
+      <p>MANAGEMENT SYSTEM</p>
+    </div>
 
-    <form id="loginForm">
-      <label>Email</label>
-      <input id="loginEmail" type="email"
-        placeholder="Enter email" required>
+    <!-- LOGIN -->
+    <div id="loginBox">
+      <h2>Welcome Back</h2>
+      <p class="auth-subtitle">Sign in to your account</p>
 
-      <label>Password</label>
-      <input id="loginPassword" type="password"
-        placeholder="Enter password" required>
+      <form id="loginForm">
+        <label>Username or Email</label>
+        <input
+          id="loginEmail"
+          type="text"
+          placeholder="Enter username or email"
+          required
+        >
 
-      <button type="submit">Login</button>
-    </form>
+        <label>Password</label>
+        <input
+          id="loginPassword"
+          type="password"
+          placeholder="Enter password"
+          required
+        >
 
-    <p>New employee?
-      <button type="button" id="showSignup">
-        Create account
-      </button>
-    </p>
-  </div>
+        <button type="submit" class="auth-button">Login</button>
+      </form>
 
-  <div id="signupBox" hidden>
-    <h2>Employee Registration</h2>
+      <p class="auth-switch">
+        New employee?
+        <button type="button" id="showSignup">Create account</button>
+      </p>
+    </div>
 
-    <form id="signupForm">
-      <label>Full Name</label>
-      <input id="signupName" type="text"
-        placeholder="Enter full name" required>
+    <!-- SIGN UP -->
+    <div id="signupBox" hidden>
+      <h2>Create Account</h2>
+      <p class="auth-subtitle">Register as an employee</p>
 
-      <label>Email</label>
-      <input id="signupEmail" type="email"
-        placeholder="Enter email" required>
+      <form id="signupForm">
+        <label>Full Name</label>
+        <input
+          id="signupName"
+          type="text"
+          placeholder="Enter full name"
+          required
+        >
 
-      <label>Password</label>
-      <input id="signupPassword" type="password"
-        minlength="8" placeholder="Create password" required>
+        <label>Username</label>
+        <input
+          id="signupUsername"
+          type="text"
+          placeholder="Choose a username"
+          required
+        >
 
-      <button type="submit">Sign Up</button>
-    </form>
+        <label>Email Address</label>
+        <input
+          id="signupEmail"
+          type="email"
+          placeholder="Enter email address"
+          required
+        >
 
-    <p>Already registered?
-      <button type="button" id="showLogin">
-        Back to Login
-      </button>
-    </p>
-  </div>
+        <label>Password</label>
+        <input
+          id="signupPassword"
+          type="password"
+          minlength="8"
+          placeholder="Create password"
+          required
+        >
 
-  <p id="authMessage"></p>
+        <label>Confirm Password</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          minlength="8"
+          placeholder="Confirm password"
+          required
+        >
 
-</div>
+        <button type="submit" class="auth-button">Create Account</button>
+      </form>
+
+      <p class="auth-switch">
+        Already registered?
+        <button type="button" id="showLogin">Back to Login</button>
+      </p>
+    </div>
+
+    <p id="authMessage"></p>
+   </div>
+ </div>
 
 <div id="appDashboard" hidden>
   <header>
