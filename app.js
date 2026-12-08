@@ -4,13 +4,10 @@
 /* =====================================
    SHOP RECORD SYSTEM
    Individual stock barcodes + batch printing
-===================================== */
-
+===================================
 /* APPWRITE CONNECTION */
 
 const appwriteClient = new Appwrite.Client()
-console.log("Appwrite SDK:", typeof Appwrite);
-console.log("Appwrite Client:", typeof appwriteClient);
   .setEndpoint("https://nyc.cloud.appwrite.io/v1")
   .setProject("6b178d1a0020d62ec972");
 
@@ -24,7 +21,7 @@ const APPWRITE_COLLECTIONS = {
   products: "6b17a917003855f25e4e",
   sales: "6b17ac9c0027b8806118",
   stock: "6b17b0270006f5278c99",
-  settings: "6b17b1bd001e88030341"
+  settings: "6b17b1bd0038a173d623"
 };
 
 /* END APPWRITE CONNECTION */
