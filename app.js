@@ -9,6 +9,8 @@
 /* APPWRITE CONNECTION */
 
 const appwriteClient = new Appwrite.Client()
+console.log("Appwrite SDK:", typeof Appwrite);
+console.log("Appwrite Client:", typeof appwriteClient);
   .setEndpoint("https://nyc.cloud.appwrite.io/v1")
   .setProject("6b178d1a0020d62ec972");
 
