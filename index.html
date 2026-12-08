@@ -189,13 +189,158 @@
     padding: 13px;
   }
 }
+* {
+  box-sizing: border-box;
+}
 
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f4f8;
+  color: #172033;
+}
 
+#authSection {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #101827, #263b58);
+}
+
+#loginBox,
+#signupBox {
+  width: 100%;
+  max-width: 400px;
+  background: white;
+  padding: 30px 24px;
+  border-radius: 16px;
+  box-shadow: 0 12px 35px rgba(0,0,0,.2);
+}
+
+#authSection h2 {
+  text-align: center;
+  color: #172b4d;
+  margin-top: 0;
+}
+
+#authSection h3 {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+#authSection label {
+  display: block;
+  margin: 14px 0 7px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+#authSection input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd3df;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+#authSection button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 8px;
+  background: #173b70;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#authSection button:hover {
+  background: #24549a;
+}
+
+#authSection p {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 20px;
+}
+
+#authSection p button {
+  background: transparent;
+  color: #173b70;
+  padding: 5px;
+  margin: 5px 0;
+}
+
+#authMessage {
+  color: white;
+  text-align: center;
+}
+
+[hidden] {
+  display: none !important;
+}
   </style>
 </head>
 
 <body>
+<div id="authSection">
 
+  <div id="loginBox">
+    <h2>Shop Record System</h2>
+    <h3>Login</h3>
+
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="loginEmail" type="email"
+        placeholder="Enter email" required>
+
+      <label>Password</label>
+      <input id="loginPassword" type="password"
+        placeholder="Enter password" required>
+
+      <button type="submit">Login</button>
+    </form>
+
+    <p>New employee?
+      <button type="button" id="showSignup">
+        Create account
+      </button>
+    </p>
+  </div>
+
+  <div id="signupBox" hidden>
+    <h2>Employee Registration</h2>
+
+    <form id="signupForm">
+      <label>Full Name</label>
+      <input id="signupName" type="text"
+        placeholder="Enter full name" required>
+
+      <label>Email</label>
+      <input id="signupEmail" type="email"
+        placeholder="Enter email" required>
+
+      <label>Password</label>
+      <input id="signupPassword" type="password"
+        minlength="8" placeholder="Create password" required>
+
+      <button type="submit">Sign Up</button>
+    </form>
+
+    <p>Already registered?
+      <button type="button" id="showLogin">
+        Back to Login
+      </button>
+    </p>
+  </div>
+
+  <p id="authMessage"></p>
+
+</div>
   <header>
     <h1>SHOP RECORD SYSTEM</h1>
     <p>Inventory • Sales • Employees</p>
