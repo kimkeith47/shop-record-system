@@ -774,18 +774,71 @@ function renderSalesHistory() {
 
 // Start the Sales page after the existing page setup.
 document.addEventListener("DOMContentLoaded", setupSalesPage);
-// LOGIN AND SIGN-UP SCREEN SWITCHING
+
+
+// LOGIN AND SIGN-UP SCREEN HANDLING
 document.addEventListener("DOMContentLoaded", () => {
   const loginBox = document.getElementById("loginBox");
   const signupBox = document.getElementById("signupBox");
 
+  const loginForm = document.getElementById("loginForm");
+  const signupForm = document.getElementById("signupForm");
+  const authMessage = document.getElementById("authMessage");
+
+  // Switch to sign-up
   document.getElementById("showSignup").addEventListener("click", () => {
     loginBox.hidden = true;
     signupBox.hidden = false;
+    authMessage.textContent = "";
   });
 
+  // Switch to login
   document.getElementById("showLogin").addEventListener("click", () => {
     signupBox.hidden = true;
     loginBox.hidden = false;
+    authMessage.textContent = "";
+  });
+
+  // Validate sign-up passwords
+  signupForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const name = document.getElementById("signupName").value.trim();
+    const username = document.getElementById("signupUsername").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (!name || !username || !email || !password || !confirmPassword) {
+      authMessage.textContent = "Please complete all fields.";
+      return;
+    }
+
+    if (password.length < 8) {
+      authMessage.textContent = "Password must be at least 8 characters.";
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      authMessage.textContent = "Passwords do not match.";
+      return;
+    }
+
+    authMessage.textContent = "Details accepted. Appwrite registration is the next step.";
+  });
+
+  // Login form preparation
+  loginForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const usernameOrEmail = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    if (!usernameOrEmail || !password) {
+      authMessage.textContent = "Enter your username/email and password.";
+      return;
+    }
+
+    authMessage.textContent = "Login form is ready for Appwrite connection.";
   });
 });
