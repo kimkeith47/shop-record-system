@@ -777,3 +777,13 @@ function renderSalesHistory() {
 
 // Start the Sales page after the existing page setup.
 document.addEventListener("DOMContentLoaded", setupSalesPage);
+/* APPWRITE CONNECTION TEST */
+
+(async function testAppwriteConnection() {
+  try {
+    const result = await appwriteDatabases.list();
+    console.log("APPWRITE CONNECTED:", result);
+  } catch (error) {
+    console.error("APPWRITE CONNECTION ERROR:", error);
+  }
+})();
