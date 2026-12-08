@@ -776,16 +776,16 @@ function renderSalesHistory() {
 document.addEventListener("DOMContentLoaded", setupSalesPage);
 
 
-// LOGIN AND SIGN-UP SCREEN HANDLING
+
+// APPWRITE LOGIN AND SIGN-UP HANDLING
 document.addEventListener("DOMContentLoaded", () => {
   const loginBox = document.getElementById("loginBox");
   const signupBox = document.getElementById("signupBox");
-
-  const loginForm = document.getElementById("loginForm");
-  const signupForm = document.getElementById("signupForm");
+  const authSection = document.getElementById("authSection");
+  const appDashboard = document.getElementById("appDashboard");
   const authMessage = document.getElementById("authMessage");
 
-  // Switch to sign-up
+  // Switch to registration
   document.getElementById("showSignup").addEventListener("click", () => {
     loginBox.hidden = true;
     signupBox.hidden = false;
@@ -799,23 +799,83 @@ document.addEventListener("DOMContentLoaded", () => {
     authMessage.textContent = "";
   });
 
-  // Validate sign-up passwords
-  signupForm.addEventListener("submit", (event) => {
+  // LOGIN
+  document.getElementById("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const name = document.getElementById("signupName").value.trim();
-    const username = document.getElementById("signupUsername").value.trim();
-    const email = document.getElementById("signupEmail").value.trim();
-    const password = document.getElementById("signupPassword").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
+    const usernameOrEmail =
+      document.getElementById("loginEmail").value.trim();
 
-    if (!name || !username || !email || !password || !confirmPassword) {
-      authMessage.textContent = "Please complete all fields.";
+    const password =
+      document.getElementById("loginPassword").value;
+
+    if (!usernameOrEmail.includes("@")) {
+      authMessage.textContent =
+        "Username login will be activated after secure username lookup is added. Please use your email for now.";
       return;
     }
 
+    authMessage.textContent = "Signing in...";
+
+    try {
+      await appwriteAccount.createEmailPasswordSession(
+        usernameOrEmail,
+        password
+      );
+
+      const user = await appwriteAccount.get();
+
+      const result = await appwriteDatabases.listDocuments(
+        APPWRITE_DATABASE_ID,
+        APPWRITE_COLLECTIONS.employees,
+        [
+          Appwrite.Query.equal("UserID", user.$id)
+        ]
+      );
+
+      if (result.documents.length === 0) {
+        await appwriteAccount.deleteSession("current");
+        throw new Error("Employee account not found. Contact the Admin.");
+      }
+
+      const employee = result.documents[0];
+
+      if (employee.Status !== "approved") {
+        await appwriteAccount.deleteSession("current");
+        throw new Error("Your account is awaiting Admin approval.");
+      }
+
+      authSection.hidden = true;
+      appDashboard.hidden = false;
+
+      authMessage.textContent = "";
+
+      // Keep the logged-in employee available to the app
+      window.currentEmployee = employee;
+
+      if (typeof ShopApp !== "undefined") {
+        ShopApp.updateDashboard();
+      }
+
+    } catch (error) {
+      authMessage.textContent =
+        error.message || "Login failed. Please try again.";
+    }
+  });
+
+  // SIGN-UP VALIDATION
+  document.getElementById("signupForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const password =
+      document.getElementById("signupPassword").value;
+
+    const confirmPassword =
+      document.getElementById("confirmPassword").value;
+
     if (password.length < 8) {
-      authMessage.textContent = "Password must be at least 8 characters.";
+      authMessage.textContent =
+        "Password must contain at least 8 characters.";
       return;
     }
 
@@ -824,21 +884,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    authMessage.textContent = "Details accepted. Appwrite registration is the next step.";
-  });
-
-  // Login form preparation
-  loginForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const usernameOrEmail = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-
-    if (!usernameOrEmail || !password) {
-      authMessage.textContent = "Enter your username/email and password.";
-      return;
-    }
-
-    authMessage.textContent = "Login form is ready for Appwrite connection.";
+    authMessage.textContent =
+      "Your details are valid. Secure employee registration will be connected next.";
   });
 });
+
