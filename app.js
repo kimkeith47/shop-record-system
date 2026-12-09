@@ -882,6 +882,7 @@ alert("Login JavaScript is running");
   // LOGIN
   document.getElementById("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
+alert("Login button is connected");
 
     const usernameOrEmail =
       document.getElementById("loginEmail").value.trim();
