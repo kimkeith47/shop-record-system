@@ -859,7 +859,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const employee = result.documents[0];
 
       // Check approval
-      if (employee.Status !== "approved") {
+      if (String(employee.Status).toLowerCase() !== "approved") {
         await appwriteAccount.deleteSession("current");
         throw new Error(
           "Your account is awaiting Admin approval."
