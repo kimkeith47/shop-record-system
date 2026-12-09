@@ -777,6 +777,7 @@ document.addEventListener("DOMContentLoaded", setupSalesPage);
 
 
 
+
 // APPWRITE LOGIN AND SIGN-UP HANDLING
 document.addEventListener("DOMContentLoaded", () => {
   const loginBox = document.getElementById("loginBox");
@@ -785,14 +786,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const appDashboard = document.getElementById("appDashboard");
   const authMessage = document.getElementById("authMessage");
 
-  // Switch to registration
+  // SWITCH TO SIGN UP
   document.getElementById("showSignup").addEventListener("click", () => {
     loginBox.hidden = true;
     signupBox.hidden = false;
     authMessage.textContent = "";
   });
 
-  // Switch to login
+  // SWITCH TO LOGIN
   document.getElementById("showLogin").addEventListener("click", () => {
     signupBox.hidden = true;
     loginBox.hidden = false;
@@ -811,23 +812,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!usernameOrEmail.includes("@")) {
       authMessage.textContent =
-        "Username login will be activated after secure username lookup is added. Please use your email for now.";
+        "Please use your email address for now. Username login will be added later.";
+      return;
+    }
+
+    if (!password) {
+      authMessage.textContent = "Please enter your password.";
       return;
     }
 
     authMessage.textContent = "Signing in...";
 
     try {
-  await appwriteAccount.get();
-} catch (error) {
-  await appwriteAccount.createEmailPasswordSession(
-    usernameOrEmail,
-    password
-  );
-}
+      // Remove any previous session
+      try {
+        await appwriteAccount.deleteSession("current");
+      } catch (error) {
+        // No existing session
+      }
 
+      // Create login session
+      await appwriteAccount.createEmailPasswordSession(
+        usernameOrEmail,
+        password
+      );
+
+      // Get logged-in user
       const user = await appwriteAccount.get();
 
+      // Find employee record
       const result = await appwriteDatabases.listDocuments(
         APPWRITE_DATABASE_ID,
         APPWRITE_COLLECTIONS.employees,
@@ -838,43 +851,65 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (result.documents.length === 0) {
         await appwriteAccount.deleteSession("current");
-        throw new Error("Employee account not found. Contact the Admin.");
+        throw new Error(
+          "Employee record not found. Contact the Admin."
+        );
       }
 
       const employee = result.documents[0];
 
+      // Check approval
       if (employee.Status !== "approved") {
         await appwriteAccount.deleteSession("current");
-        throw new Error("Your account is awaiting Admin approval.");
+        throw new Error(
+          "Your account is awaiting Admin approval."
+        );
       }
 
+      // Store current employee
+      window.currentEmployee = employee;
+
+      // Show dashboard
       authSection.hidden = true;
       appDashboard.hidden = false;
 
       authMessage.textContent = "";
-
-      // Keep the logged-in employee available to the app
-      window.currentEmployee = employee;
 
       if (typeof ShopApp !== "undefined") {
         ShopApp.updateDashboard();
       }
 
     } catch (error) {
+      console.error("Login error:", error);
+
       authMessage.textContent =
         error.message || "Login failed. Please try again.";
     }
   });
 
-  // SIGN-UP VALIDATION
+  // EMPLOYEE SIGN-UP VALIDATION
   document.getElementById("signupForm").addEventListener("submit", (event) => {
     event.preventDefault();
+
+    const name =
+      document.getElementById("signupName").value.trim();
+
+    const username =
+      document.getElementById("signupUsername").value.trim();
+
+    const email =
+      document.getElementById("signupEmail").value.trim();
 
     const password =
       document.getElementById("signupPassword").value;
 
     const confirmPassword =
       document.getElementById("confirmPassword").value;
+
+    if (!name || !username || !email || !password || !confirmPassword) {
+      authMessage.textContent = "Please complete all fields.";
+      return;
+    }
 
     if (password.length < 8) {
       authMessage.textContent =
@@ -888,7 +923,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     authMessage.textContent =
-      "Your details are valid. Secure employee registration will be connected next.";
+      "Your details are valid. Employee registration will be activated after secure approval setup.";
   });
 });
+
 
