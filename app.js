@@ -953,3 +953,4 @@ document.getElementById("signupForm").addEventListener("submit", async (event) =
       error.message || "Registration failed. Please try again.";
   }
 });
+});
