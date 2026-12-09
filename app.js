@@ -888,44 +888,66 @@ if (!employee) {
     }
   });
 
-  // EMPLOYEE SIGN-UP VALIDATION
-  document.getElementById("signupForm").addEventListener("submit", (event) => {
-    event.preventDefault();
+  // EMPLOYEE SIGN-UP
+document.getElementById("signupForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-    const name =
-      document.getElementById("signupName").value.trim();
+  const name = document.getElementById("signupName").value.trim();
+  const username = document.getElementById("signupUsername").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
 
-    const username =
-      document.getElementById("signupUsername").value.trim();
+  if (!name || !username || !email || !password || !confirmPassword) {
+    authMessage.textContent = "Please complete all fields.";
+    return;
+  }
 
-    const email =
-      document.getElementById("signupEmail").value.trim();
+  if (password.length < 8) {
+    authMessage.textContent = "Password must contain at least 8 characters.";
+    return;
+  }
 
-    const password =
-      document.getElementById("signupPassword").value;
+  if (password !== confirmPassword) {
+    authMessage.textContent = "Passwords do not match.";
+    return;
+  }
 
-    const confirmPassword =
-      document.getElementById("confirmPassword").value;
+  authMessage.textContent = "Creating your account...";
 
-    if (!name || !username || !email || !password || !confirmPassword) {
-      authMessage.textContent = "Please complete all fields.";
-      return;
-    }
+  try {
+    const newUser = await appwriteAccount.create(
+      Appwrite.ID.unique(),
+      email,
+      password,
+      name
+    );
 
-    if (password.length < 8) {
-      authMessage.textContent =
-        "Password must contain at least 8 characters.";
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      authMessage.textContent = "Passwords do not match.";
-      return;
-    }
+    await appwriteDatabases.createDocument(
+      APPWRITE_DATABASE_ID,
+      APPWRITE_COLLECTIONS.employees,
+      Appwrite.ID.unique(),
+      {
+        UserID: newUser.$id,
+        Name: name,
+        Username: username,
+        Email: email,
+        Role: "Employee",
+        Status: "Pending"
+      }
+    );
 
     authMessage.textContent =
-      "Your details are valid. Employee registration will be activated after secure approval setup.";
-  });
-});
+      "Account created successfully. Please wait for Admin approval.";
 
+    document.getElementById("signupForm").reset();
+    signupBox.hidden = true;
+    loginBox.hidden = false;
+
+  } catch (error) {
+    console.error("Signup error:", error);
+    authMessage.textContent =
+      error.message || "Registration failed. Please try again.";
+  }
+});
 
