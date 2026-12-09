@@ -893,6 +893,68 @@ document.getElementById("forgotPasswordForm").addEventListener("submit", async (
     if (button) button.disabled = false;
   }
 });
+// HANDLE PASSWORD RESET LINK
+const recoveryParams = new URLSearchParams(window.location.search);
+const recoveryUserId = recoveryParams.get("userId");
+const recoverySecret = recoveryParams.get("secret");
+
+if (recoveryUserId && recoverySecret) {
+  document.getElementById("loginBox").hidden = true;
+  document.getElementById("signupBox").hidden = true;
+  document.getElementById("forgotPasswordBox").hidden = true;
+  document.getElementById("resetPasswordBox").hidden = false;
+}
+
+// UPDATE PASSWORD
+document.getElementById("resetPasswordForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const password = document.getElementById("newPassword").value;
+  const confirmPassword = document.getElementById("confirmNewPassword").value;
+  const button = event.submitter;
+
+  if (password.length < 8) {
+    showMessage("Password must contain at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("Your passwords do not match.");
+    return;
+  }
+
+  if (!recoveryUserId || !recoverySecret) {
+    showMessage("Invalid or expired recovery link. Request a new one.");
+    return;
+  }
+
+  if (button) button.disabled = true;
+  showMessage("Updating your password...");
+
+  try {
+    await appwriteAccount.updateRecovery(
+      recoveryUserId,
+      recoverySecret,
+      password,
+      confirmPassword
+    );
+
+    document.getElementById("resetPasswordForm").reset();
+    document.getElementById("resetPasswordBox").hidden = true;
+    document.getElementById("loginBox").hidden = false;
+
+    showMessage("Password updated successfully. You can now sign in.");
+
+    window.history.replaceState({}, document.title, window.location.pathname);
+
+  } catch (error) {
+    console.error("Password update error:", error);
+    showMessage("We couldn't update your password. Your recovery link may have expired.");
+
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
 // SHOW FORGOT PASSWORD
 window.showForgotPassword = function () {
   document.getElementById("loginBox").hidden = true;
