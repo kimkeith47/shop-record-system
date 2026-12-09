@@ -933,11 +933,10 @@ document.getElementById("resetPasswordForm").addEventListener("submit", async (e
 
   try {
     await appwriteAccount.updateRecovery(
-      recoveryUserId,
-      recoverySecret,
-      password,
-      confirmPassword
-    );
+  recoveryUserId,
+  recoverySecret,
+  password
+);
 
     document.getElementById("resetPasswordForm").reset();
     document.getElementById("resetPasswordBox").hidden = true;
