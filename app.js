@@ -866,6 +866,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const showMessage = (message) => {
     authMessage.textContent = message;
   };
+// LOG OUT
+window.logoutUser = async function () {
+  try {
+    await appwriteAccount.deleteSession("current");
+  } catch (error) {
+    console.error("Logout error:", error);
+  }
+
+  document.getElementById("appDashboard").hidden = true;
+  document.getElementById("authSection").hidden = false;
+  document.getElementById("loginBox").hidden = false;
+  document.getElementById("signupBox").hidden = true;
+
+  showMessage("You have been logged out.");
+};
 // SEND PASSWORD RECOVERY EMAIL
 document.getElementById("forgotPasswordForm").addEventListener("submit", async (event) => {
   event.preventDefault();
