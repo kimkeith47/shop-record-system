@@ -938,6 +938,7 @@ document.getElementById("resetPasswordForm").addEventListener("submit", async (e
   password
 );
 
+await appwriteAccount.deleteSession("current");
     document.getElementById("resetPasswordForm").reset();
     document.getElementById("resetPasswordBox").hidden = true;
     document.getElementById("loginBox").hidden = false;
