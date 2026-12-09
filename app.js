@@ -866,6 +866,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const showMessage = (message) => {
     authMessage.textContent = message;
   };
+// SHOW FORGOT PASSWORD
+window.showForgotPassword = function () {
+  document.getElementById("loginBox").hidden = true;
+  document.getElementById("signupBox").hidden = true;
+  document.getElementById("forgotPasswordBox").hidden = false;
+  document.getElementById("authMessage").textContent = "";
+};
+
+// RETURN TO LOGIN
+window.showLogin = function () {
+  document.getElementById("forgotPasswordBox").hidden = true;
+  document.getElementById("resetPasswordBox").hidden = true;
+  document.getElementById("signupBox").hidden = true;
+  document.getElementById("loginBox").hidden = false;
+  document.getElementById("authMessage").textContent = "";
+};
 
   // SWITCH TO SIGN-UP
   document.getElementById("showSignup").addEventListener("click", () => {
