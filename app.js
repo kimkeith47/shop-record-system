@@ -1,12 +1,9 @@
-
- 
-   
 /* =====================================
    SHOP RECORD SYSTEM
    Individual stock barcodes + batch printing
-===================================
-/* APPWRITE CONNECTION */
+=================================== */
 
+/* APPWRITE CONNECTION */
 const appwriteClient = new Appwrite.Client()
   .setEndpoint("https://nyc.cloud.appwrite.io/v1")
   .setProject("6b178d1a0020d62ec972");
