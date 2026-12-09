@@ -615,6 +615,103 @@ footer {
   }
 }
 
+/* =================================
+   SEPARATE WORKSPACES + NAVIGATION
+================================= */
+
+.workspace-page {
+  width: 100%;
+  min-height: 65vh;
+  animation: pageEnter .25s ease;
+}
+
+.workspace-page[hidden],
+.bottom-nav[hidden] {
+  display: none !important;
+}
+
+.workspace-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.workspace-heading h2 {
+  color: var(--gold-light);
+  margin: 0;
+}
+
+.workspace-card {
+  padding: 22px;
+  margin-bottom: 18px;
+  background: linear-gradient(145deg,#242424,#101010);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  transition: .25s ease;
+}
+
+.workspace-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+}
+
+.workspace-action {
+  width: 100%;
+  margin: 6px 0;
+  text-align: left;
+}
+
+.workspace-empty {
+  padding: 25px;
+  text-align: center;
+  color: var(--muted);
+  background: #151515;
+  border: 1px dashed var(--border);
+  border-radius: 15px;
+}
+
+.workspace-back {
+  color: var(--gold-light);
+  background: #171717;
+  border: 1px solid var(--border);
+}
+
+.bottom-nav {
+  max-width: 650px;
+  margin: auto;
+}
+
+#appDashboard {
+  padding-bottom: 100px;
+}
+
+#appDashboard main {
+  padding-bottom: 25px;
+}
+
+@media (max-width: 600px) {
+  .bottom-nav {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    gap: 2px;
+  }
+
+  .bottom-nav button {
+    padding: 7px 2px;
+    font-size: 11px;
+  }
+
+  .workspace-card {
+    padding: 17px;
+  }
+}
+
+
   </style>
 </head>
 
