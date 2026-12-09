@@ -879,78 +879,49 @@ alert("Login JavaScript is running");
     authMessage.textContent = "";
   });
 
+ 
   // LOGIN
   document.getElementById("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
-alert("Login button is connected");
 
-    const usernameOrEmail =
-      document.getElementById("loginEmail").value.trim();
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
 
-    const password =
-      document.getElementById("loginPassword").value;
-
-    if (!usernameOrEmail.includes("@")) {
-      authMessage.textContent =
-        "Please use your email address for now. Username login will be added later.";
-      return;
-    }
-
-    if (!password) {
-      authMessage.textContent = "Please enter your password.";
+    if (!email || !password) {
+      authMessage.textContent = "Enter your email and password.";
       return;
     }
 
     authMessage.textContent = "Signing in...";
 
     try {
-      // Remove any previous session
-      try {
-        await appwriteAccount.deleteSession("current");
-      } catch (error) {
-        // No existing session
-      }
+      // Authenticate with Appwrite
+      await appwriteAccount.createEmailPasswordSession(email, password);
 
-      // Create login session
-      await appwriteAccount.createEmailPasswordSession(
-        usernameOrEmail,
-        password
+      // Get authenticated user
+      const user = await appwriteAccount.get();
+
+      // Find matching employee record
+      const result = await appwriteDatabases.listDocuments(
+        APPWRITE_DATABASE_ID,
+        APPWRITE_COLLECTIONS.employees
       );
 
-      // Get logged-in user
-      const user = await appwriteAccount.get();
-alert("Logged-in User ID: " + user.$id);
+      const employee = result.documents.find(
+        doc => String(doc.UserID).trim() === String(user.$id).trim()
+      );
 
-      // Find employee record
-      const result = await appwriteDatabases.listDocuments(
-  APPWRITE_DATABASE_ID,
-  APPWRITE_COLLECTIONS.employees
-);
-
-const employee = result.documents.find(
-  doc => String(doc.UserID).trim() === String(user.$id).trim()
-);
-
-alert(
-  "Records found: " + result.total +
-  "\nAdmin record matched: " + Boolean(employee)
-);
-
-if (!employee) {
-  throw new Error("Admin employee record could not be matched.");
-}
-      // Check approval
-      if (String(employee.Status).toLowerCase() !== "approved") {
-        await appwriteAccount.deleteSession("current");
-        throw new Error(
-          "Your account is awaiting Admin approval."
-        );
+      if (!employee) {
+        throw new Error("Employee record not found. Contact the Admin.");
       }
 
-      // Store current employee
+      if (String(employee.Status).toLowerCase() !== "approved") {
+        await appwriteAccount.deleteSession("current");
+        throw new Error("Your account is awaiting Admin approval.");
+      }
+
       window.currentEmployee = employee;
 
-      // Show dashboard
       authSection.hidden = true;
       appDashboard.hidden = false;
 
@@ -962,11 +933,10 @@ if (!employee) {
 
     } catch (error) {
       console.error("Login error:", error);
-
-      authMessage.textContent =
-        error.message || "Login failed. Please try again.";
+      authMessage.textContent = error.message || "Login failed.";
     }
   });
+
 
   // EMPLOYEE SIGN-UP VALIDATION
 document.getElementById("signupForm").addEventListener("submit", async (event) => {
