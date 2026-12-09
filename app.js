@@ -888,7 +888,7 @@ if (!employee) {
     }
   });
 
-  // EMPLOYEE SIGN-UP
+  // EMPLOYEE SIGN-UP VALIDATION
 document.getElementById("signupForm").addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -916,6 +916,7 @@ document.getElementById("signupForm").addEventListener("submit", async (event) =
   authMessage.textContent = "Creating your account...";
 
   try {
+    // Create Appwrite authentication account
     const newUser = await appwriteAccount.create(
       Appwrite.ID.unique(),
       email,
@@ -923,6 +924,7 @@ document.getElementById("signupForm").addEventListener("submit", async (event) =
       name
     );
 
+    // Create employee record
     await appwriteDatabases.createDocument(
       APPWRITE_DATABASE_ID,
       APPWRITE_COLLECTIONS.employees,
@@ -945,9 +947,9 @@ document.getElementById("signupForm").addEventListener("submit", async (event) =
     loginBox.hidden = false;
 
   } catch (error) {
-    console.error("Signup error:", error);
+    console.error("Employee signup error:", error);
+
     authMessage.textContent =
       error.message || "Registration failed. Please try again.";
   }
 });
-
