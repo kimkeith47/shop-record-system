@@ -813,127 +813,256 @@ footer {
       </p>
     </div>
 
-    <p id="authMessage"></p>
-   </div>
- </div>
-
+   
 <div id="appDashboard" hidden>
+
   <header>
     <h1>SHOP RECORD SYSTEM</h1>
-    <p>Inventory • Sales • Employees</p>
+    <p>Smart Shop Management</p>
   </header>
 
   <main>
-    <div class="welcome">
-      <h2>Welcome, Admin</h2>
-      <p>Your shop management dashboard.</p>
-    </div>
 
-    <div class="cards">
-      <div class="card">
-        <p>Total Products</p>
-        <h2 id="products">0</h2>
+    <!-- HOME WORKSPACE -->
+    <section id="homePage" class="workspace-page">
+      <div class="welcome">
+        <h2>Welcome Back!</h2>
+        <p>Manage your shop efficiently.</p>
       </div>
 
-      <div class="card">
-        <p>Today's Sales</p>
-        <h2 id="sales">UGX 0</h2>
+      <div class="cards">
+        <div class="card">
+          <p>Total Products</p>
+          <h2 id="products">0</h2>
+        </div>
+
+        <div class="card">
+          <p>Today's Sales</p>
+          <h2 id="sales">UGX 0</h2>
+        </div>
+
+        <div class="card">
+          <p>Employees</p>
+          <h2 id="employees">0</h2>
+        </div>
+
+        <div class="card">
+          <p>Low Stock</p>
+          <h2 id="lowstock">0</h2>
+        </div>
       </div>
 
-      <div class="card">
-        <p>Employees</p>
-        <h2 id="employees">0</h2>
+      <div class="workspace-card">
+        <h3>Quick Actions</h3>
+        <button class="workspace-action" onclick="showWorkspace('addProductPage')">＋ Add Product</button>
+        <button class="workspace-action" onclick="showWorkspace('salesPage')">Record a Sale</button>
+        <button class="workspace-action" onclick="showWorkspace('staffPage')">Manage Staff</button>
+        <button class="workspace-action" onclick="showWorkspace('barcodePage')">Barcode Management</button>
+      </div>
+    </section>
+
+    <!-- PRODUCTS WORKSPACE -->
+    <section id="productsPage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>Products</h2>
+        <button onclick="showWorkspace('addProductPage')">＋ Add Product</button>
       </div>
 
-      <div class="card">
-        <p>Low Stock</p>
-        <h2 id="lowstock">0</h2>
+      <div class="workspace-card">
+        <h3>Registered Products</h3>
+        <div id="productList">No products registered yet.</div>
       </div>
-    </div>
+    </section>
 
+    <!-- ADD PRODUCT WORKSPACE -->
+    <section id="addProductPage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>Add New Product</h2>
+        <button class="workspace-back" onclick="showWorkspace('productsPage')">Back</button>
+      </div>
 
-<div class="section">
-  <h3>Register New Product</h3>
+      <div class="workspace-card">
+        <form id="productForm">
 
-  <form id="productForm">
+          <label>Product Name</label>
+          <input id="productName" type="text" placeholder="e.g. Blue Pen" required>
 
-    <label>Product Name</label>
-    <input id="productName" type="text"
-      placeholder="e.g. Blue Pen" required>
-<label>Unit of measurement</label>
-<select id="productUnit" required>
-  <option value="piece">Piece</option>
-  <option value="pair">Pair</option>
-  <option value="bottle">Bottle</option>
-  <option value="packet">Packet</option>
-  <option value="loaf">Loaf</option>
-  <option value="bar">Bar</option>
-  <option value="kg">Kilogram (kg)</option>
-  <option value="g">Gram (g)</option>
-  <option value="ml">Millilitre (ml)</option>
-  <option value="litre">Litre (L)</option>
-  <option value="box">Box</option>
-  <option value="carton">Carton</option>
-  <option value="custom">Other</option>
-</select>
+          <label>Unit of measurement</label>
+          <select id="productUnit" required>
+            <option value="piece">Piece</option>
+            <option value="pair">Pair</option>
+            <option value="bottle">Bottle</option>
+            <option value="packet">Packet</option>
+            <option value="loaf">Loaf</option>
+            <option value="bar">Bar</option>
+            <option value="kg">Kilogram (kg)</option>
+            <option value="g">Gram (g)</option>
+            <option value="ml">Millilitre (ml)</option>
+            <option value="litre">Litre (L)</option>
+            <option value="box">Box</option>
+            <option value="carton">Carton</option>
+            <option value="custom">Other</option>
+          </select>
 
-<label>Size / description (optional)</label>
-<input id="productSize" type="text"
-  placeholder="e.g. 500ml, 1kg, large">
+          <label>Size / description (optional)</label>
+          <input id="productSize" type="text" placeholder="e.g. 500ml, 1kg, large">
 
-<label>Buying Price (UGX)</label>
-    <input id="buyPrice" type="number"
-      min="0" placeholder="Buying price" required>
+          <label>Buying Price (UGX)</label>
+          <input id="buyPrice" type="number" min="0" placeholder="Buying price" required>
 
-    <label>Selling Price (UGX)</label>
-    <input id="sellPrice" type="number"
-      min="0" placeholder="Selling price" required>
+          <label>Selling Price (UGX)</label>
+          <input id="sellPrice" type="number" min="0" placeholder="Selling price" required>
 
-    <label>Quantity</label>
-    <input id="productQuantity" type="number"
-      min="1" placeholder="Available quantity" required>
+          <label>Quantity</label>
+          <input id="productQuantity" type="number" min="1" placeholder="Available quantity" required>
 
-    <label>Barcode</label>
-    <input id="productBarcode" type="text"
-      placeholder="Enter barcode or leave blank">
+          <label>Barcode</label>
+          <input id="productBarcode" type="text" placeholder="Enter barcode or leave blank">
 
-    <button type="submit">Save Product</button>
+          <button type="submit">Save Product</button>
+        </form>
+      </div>
+    </section>
 
-  </form>
-</div>
+    <!-- STOCK WORKSPACE -->
+    <section id="stockPage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>Stock Management</h2>
+      </div>
+      <div class="workspace-card">
+        <h3>Inventory</h3>
+        <p>Stock quantities and individual item records will appear here.</p>
+        <button onclick="showWorkspace('productsPage')">View Products</button>
+      </div>
+    </section>
 
-<div class="section">
-  <h3>Registered Products</h3>
-  <div id="productList">
-    No products registered yet.
-  </div>
-</div>
+    <!-- STAFF WORKSPACE -->
+    <section id="staffPage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>Employee Management</h2>
+      </div>
+      <div class="workspace-card">
+        <button onclick="ShopApp.manageEmployees()">Refresh Employees</button>
+        <div id="employeeManagement"></div>
+      </div>
+    </section>
 
-    <div class="section">
-      <h3>Quick Actions</h3>
-      <button onclick="alert('Product management coming next!')">
-        Manage Products
-      </button>
-      <button onclick="alert('Sales management coming next!')">
-        Record a Sale
-      </button>
-      <button onclick="ShopApp.manageEmployees()">
-  Manage Employees
-</button>
+    <!-- SALES WORKSPACE -->
+    <section id="salesPage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>Sales & Checkout</h2>
+      </div>
+      <div class="workspace-card">
+        <p>Sales checkout workspace.</p>
+        <div class="workspace-empty">Sales and barcode scanning will be added here.</div>
+        <button onclick="showWorkspace('salesHistoryPage')">View Sales History</button>
+      </div>
+    </section>
 
-<div id="employeeManagement"></div>
-      <button onclick="alert('Sales history coming next!')">
-        View Sales History
-      </button>
-    </div>
+    <!-- SALES HISTORY -->
+    <section id="salesHistoryPage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>Sales History</h2>
+        <button class="workspace-back" onclick="showWorkspace('salesPage')">Back</button>
+      </div>
+      <div class="workspace-card">
+        <div class="workspace-empty">Your recorded transactions will appear here.</div>
+      </div>
+    </section>
+
+    <!-- BARCODE WORKSPACE -->
+    <section id="barcodePage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>Barcode Management</h2>
+      </div>
+      <div class="workspace-card">
+        <div class="workspace-empty">Barcode generation, batch printing and scanning will appear here.</div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="reportsPage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>Reports</h2>
+      </div>
+      <div class="workspace-card">
+        <div class="workspace-empty">Sales and stock reports will appear here.</div>
+      </div>
+    </section>
+
+    <!-- MORE -->
+    <section id="morePage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>More</h2>
+      </div>
+      <div class="workspace-card">
+        <button class="workspace-action" onclick="showWorkspace('stockPage')">Stock Management</button>
+        <button class="workspace-action" onclick="showWorkspace('barcodePage')">Barcode Management</button>
+        <button class="workspace-action" onclick="showWorkspace('reportsPage')">Reports</button>
+        <button class="workspace-action" onclick="showWorkspace('settingsPage')">Settings</button>
+        <button class="workspace-action" onclick="showWorkspace('profilePage')">My Profile</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settingsPage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>Settings</h2>
+        <button class="workspace-back" onclick="showWorkspace('morePage')">Back</button>
+      </div>
+      <div class="workspace-card">
+        <div class="workspace-empty">App settings will appear here.</div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profilePage" class="workspace-page" hidden>
+      <div class="workspace-heading">
+        <h2>My Profile</h2>
+        <button class="workspace-back" onclick="showWorkspace('morePage')">Back</button>
+      </div>
+      <div class="workspace-card">
+        <div class="workspace-empty">Account details will appear here.</div>
+      </div>
+    </section>
+
   </main>
 
-  <footer>
-    Shop Record System © 2026
-  </footer>
+  <!-- FIXED BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation">
+    <button class="active" data-page="homePage" onclick="showWorkspace('homePage', this)">⌂<br>Home</button>
+    <button data-page="productsPage" onclick="showWorkspace('productsPage', this)">▣<br>Products</button>
+    <button data-page="staffPage" onclick="showWorkspace('staffPage', this)">♙<br>Staff</button>
+    <button data-page="salesPage" onclick="showWorkspace('salesPage', this)">🛒<br>Sales</button>
+    <button data-page="morePage" onclick="showWorkspace('morePage', this)">▦<br>More</button>
+  </nav>
+
+  <footer>Shop Record System © 2026</footer>
+
 </div>
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/appwrite@29.5.0"></script>
-<script src="app.js"></script>
+
+<script>
+function showWorkspace(pageId, navButton) {
+  const pages = document.querySelectorAll(".workspace-page");
+
+  pages.forEach(page => {
+    page.hidden = page.id !== pageId;
+  });
+
+  document.querySelectorAll(".bottom-nav button").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageId
+    );
+  });
+
+  if (navButton) {
+    navButton.classList.add("active");
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+
 </body>
 </html>
