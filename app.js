@@ -866,6 +866,33 @@ document.addEventListener("DOMContentLoaded", () => {
   const showMessage = (message) => {
     authMessage.textContent = message;
   };
+// SEND PASSWORD RECOVERY EMAIL
+document.getElementById("forgotPasswordForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("recoveryEmail").value.trim();
+  const button = event.submitter;
+
+  if (button) button.disabled = true;
+  showMessage("Sending recovery email...");
+
+  try {
+    const recoveryURL =
+      window.location.origin + window.location.pathname;
+
+    await appwriteAccount.createRecovery(email, recoveryURL);
+
+    showMessage("Recovery link sent. Please check your email.");
+    document.getElementById("forgotPasswordForm").reset();
+
+  } catch (error) {
+    console.error("Password recovery error:", error);
+    showMessage("We couldn't send the recovery email. Check the email address and try again.");
+
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
 // SHOW FORGOT PASSWORD
 window.showForgotPassword = function () {
   document.getElementById("loginBox").hidden = true;
