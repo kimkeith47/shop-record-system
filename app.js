@@ -818,10 +818,13 @@ document.addEventListener("DOMContentLoaded", () => {
     authMessage.textContent = "Signing in...";
 
     try {
-      await appwriteAccount.createEmailPasswordSession(
-        usernameOrEmail,
-        password
-      );
+  await appwriteAccount.get();
+} catch (error) {
+  await appwriteAccount.createEmailPasswordSession(
+    usernameOrEmail,
+    password
+  );
+}
 
       const user = await appwriteAccount.get();
 
