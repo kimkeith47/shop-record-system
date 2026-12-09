@@ -843,22 +843,22 @@ alert("Logged-in User ID: " + user.$id);
 
       // Find employee record
       const result = await appwriteDatabases.listDocuments(
-        APPWRITE_DATABASE_ID,
-        APPWRITE_COLLECTIONS.employees,
-        [
-          Appwrite.Query.equal("UserID", user.$id)
-        ]
-      );
+  APPWRITE_DATABASE_ID,
+  APPWRITE_COLLECTIONS.employees
+);
 
-      if (result.documents.length === 0) {
-        await appwriteAccount.deleteSession("current");
-        throw new Error(
-          "Employee record not found. Contact the Admin."
-        );
-      }
+const employee = result.documents.find(
+  doc => String(doc.UserID).trim() === String(user.$id).trim()
+);
 
-      const employee = result.documents[0];
+alert(
+  "Records found: " + result.total +
+  "\nAdmin record matched: " + Boolean(employee)
+);
 
+if (!employee) {
+  throw new Error("Admin employee record could not be matched.");
+}
       // Check approval
       if (String(employee.Status).toLowerCase() !== "approved") {
         await appwriteAccount.deleteSession("current");
