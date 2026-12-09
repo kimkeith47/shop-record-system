@@ -1058,19 +1058,22 @@ window.showLogin = function () {
       }
 
     } catch (error) {
-      console.error("Login error:", error);
+  console.error("Login error:", error);
 
-      if (error.message.includes("awaiting Admin approval") ||
-          error.message.includes("could not be found")) {
-        showMessage(error.message);
-      } else if (error.code === 401) {
-        showMessage("Incorrect email or password.");
-      } else {
-  showMessage(error.message || "Unknown login error.");
+  if (
+    error.message.includes("awaiting Admin approval") ||
+    error.message.includes("could not be found")
+  ) {
+    showMessage(error.message);
+  } else if (error.code === 401) {
+    showMessage("Incorrect email or password.");
+  } else {
+    showMessage(error.message || "Unknown login error.");
+  }
+
+} finally {
+  if (button) button.disabled = false;
 }
-    } finally {
-      if (button) button.disabled = false;
-    }
   });
 
   // EMPLOYEE SIGN-UP
