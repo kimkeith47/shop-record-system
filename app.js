@@ -839,6 +839,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Get logged-in user
       const user = await appwriteAccount.get();
+alert("Logged-in User ID: " + user.$id);
 
       // Find employee record
       const result = await appwriteDatabases.listDocuments(
