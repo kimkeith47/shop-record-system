@@ -861,6 +861,39 @@ footer {
     </button>
   </p>
 </div>
+<!-- FORGOT PASSWORD -->
+<div id="forgotPasswordBox" hidden>
+
+  <h2>Reset Password</h2>
+
+  <p class="auth-subtitle">
+    Enter your registered email address.
+    We'll send you a recovery link.
+  </p>
+
+  <form id="forgotPasswordForm">
+
+    <label>Email Address</label>
+    <input
+      id="recoveryEmail"
+      type="email"
+      placeholder="Enter your registered email"
+      required
+    >
+
+    <button type="submit" class="auth-button">
+      Send Recovery Link
+    </button>
+
+  </form>
+
+  <p class="auth-switch">
+    <button type="button" onclick="showLogin()">
+      Back to Login
+    </button>
+  </p>
+
+</div>
 
     <p id="authMessage"></p>
 
