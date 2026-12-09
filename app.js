@@ -856,52 +856,55 @@ document.addEventListener("DOMContentLoaded", setupSalesPage);
 
 
 
+
 // APPWRITE LOGIN AND SIGN-UP HANDLING
 document.addEventListener("DOMContentLoaded", () => {
-alert("Login JavaScript is running");
+
   const loginBox = document.getElementById("loginBox");
   const signupBox = document.getElementById("signupBox");
   const authSection = document.getElementById("authSection");
   const appDashboard = document.getElementById("appDashboard");
   const authMessage = document.getElementById("authMessage");
 
-  // SWITCH TO SIGN UP
+  const showMessage = (message) => {
+    authMessage.textContent = message;
+  };
+
+  // SWITCH TO SIGN-UP
   document.getElementById("showSignup").addEventListener("click", () => {
     loginBox.hidden = true;
     signupBox.hidden = false;
-    authMessage.textContent = "";
+    showMessage("");
   });
 
   // SWITCH TO LOGIN
   document.getElementById("showLogin").addEventListener("click", () => {
     signupBox.hidden = true;
     loginBox.hidden = false;
-    authMessage.textContent = "";
+    showMessage("");
   });
 
- 
   // LOGIN
   document.getElementById("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
+    const button = event.submitter;
 
     if (!email || !password) {
-      authMessage.textContent = "Enter your email and password.";
+      showMessage("Please enter your email and password.");
       return;
     }
 
-    authMessage.textContent = "Signing in...";
+    if (button) button.disabled = true;
+    showMessage("Signing in...");
 
     try {
-      // Authenticate with Appwrite
       await appwriteAccount.createEmailPasswordSession(email, password);
 
-      // Get authenticated user
       const user = await appwriteAccount.get();
 
-      // Find matching employee record
       const result = await appwriteDatabases.listDocuments(
         APPWRITE_DATABASE_ID,
         APPWRITE_COLLECTIONS.employees
@@ -912,7 +915,8 @@ alert("Login JavaScript is running");
       );
 
       if (!employee) {
-        throw new Error("Employee record not found. Contact the Admin.");
+        await appwriteAccount.deleteSession("current");
+        throw new Error("Your employee account could not be found. Contact the Admin.");
       }
 
       if (String(employee.Status).toLowerCase() !== "approved") {
@@ -925,82 +929,105 @@ alert("Login JavaScript is running");
       authSection.hidden = true;
       appDashboard.hidden = false;
 
-      authMessage.textContent = "";
+      showMessage("");
 
       if (typeof ShopApp !== "undefined") {
         ShopApp.updateDashboard();
       }
 
+      if (employee.Role.toLowerCase() === "admin" &&
+          typeof ShopApp.manageEmployees === "function") {
+        ShopApp.manageEmployees();
+      }
+
     } catch (error) {
       console.error("Login error:", error);
-      authMessage.textContent = error.message || "Login failed.";
+
+      if (error.message.includes("awaiting Admin approval") ||
+          error.message.includes("could not be found")) {
+        showMessage(error.message);
+      } else if (error.code === 401) {
+        showMessage("Incorrect email or password.");
+      } else {
+        showMessage("We couldn't sign you in. Please try again.");
+      }
+
+    } finally {
+      if (button) button.disabled = false;
     }
   });
 
+  // EMPLOYEE SIGN-UP
+  document.getElementById("signupForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-  // EMPLOYEE SIGN-UP VALIDATION
-document.getElementById("signupForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
+    const name = document.getElementById("signupName").value.trim();
+    const username = document.getElementById("signupUsername").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const button = event.submitter;
 
-  const name = document.getElementById("signupName").value.trim();
-  const username = document.getElementById("signupUsername").value.trim();
-  const email = document.getElementById("signupEmail").value.trim();
-  const password = document.getElementById("signupPassword").value;
-  const confirmPassword = document.getElementById("confirmPassword").value;
+    if (!name || !username || !email || !password || !confirmPassword) {
+      showMessage("Please complete all fields.");
+      return;
+    }
 
-  if (!name || !username || !email || !password || !confirmPassword) {
-    authMessage.textContent = "Please complete all fields.";
-    return;
-  }
+    if (password.length < 8) {
+      showMessage("Your password must contain at least 8 characters.");
+      return;
+    }
 
-  if (password.length < 8) {
-    authMessage.textContent = "Password must contain at least 8 characters.";
-    return;
-  }
+    if (password !== confirmPassword) {
+      showMessage("Your passwords do not match.");
+      return;
+    }
 
-  if (password !== confirmPassword) {
-    authMessage.textContent = "Passwords do not match.";
-    return;
-  }
+    if (button) button.disabled = true;
+    showMessage("Creating your account...");
 
-  authMessage.textContent = "Creating your account...";
+    try {
+      const newUser = await appwriteAccount.create(
+        Appwrite.ID.unique(),
+        email,
+        password,
+        name
+      );
 
-  try {
-    // Create Appwrite authentication account
-    const newUser = await appwriteAccount.create(
-      Appwrite.ID.unique(),
-      email,
-      password,
-      name
-    );
+      await appwriteDatabases.createDocument(
+        APPWRITE_DATABASE_ID,
+        APPWRITE_COLLECTIONS.employees,
+        Appwrite.ID.unique(),
+        {
+          UserID: newUser.$id,
+          Name: name,
+          Username: username,
+          Email: email,
+          Role: "Employee",
+          Status: "Pending"
+        }
+      );
 
-    // Create employee record
-    await appwriteDatabases.createDocument(
-      APPWRITE_DATABASE_ID,
-      APPWRITE_COLLECTIONS.employees,
-      Appwrite.ID.unique(),
-      {
-        UserID: newUser.$id,
-        Name: name,
-        Username: username,
-        Email: email,
-        Role: "Employee",
-        Status: "Pending"
+      document.getElementById("signupForm").reset();
+
+      signupBox.hidden = true;
+      loginBox.hidden = false;
+
+      showMessage("Account created successfully. Await Admin approval.");
+
+    } catch (error) {
+      console.error("Sign-up error:", error);
+
+      if (error.code === 409) {
+        showMessage("This email or username may already be registered.");
+      } else {
+        showMessage("We couldn't create your account. Please try again.");
       }
-    );
 
-    authMessage.textContent =
-      "Account created successfully. Please wait for Admin approval.";
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
 
-    document.getElementById("signupForm").reset();
-    signupBox.hidden = true;
-    loginBox.hidden = false;
-
-  } catch (error) {
-    console.error("Employee signup error:", error);
-
-    authMessage.textContent =
-      error.message || "Registration failed. Please try again.";
-  }
 });
-});
+
