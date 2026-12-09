@@ -858,6 +858,7 @@ document.addEventListener("DOMContentLoaded", setupSalesPage);
 
 // APPWRITE LOGIN AND SIGN-UP HANDLING
 document.addEventListener("DOMContentLoaded", () => {
+alert("Login JavaScript is running");
   const loginBox = document.getElementById("loginBox");
   const signupBox = document.getElementById("signupBox");
   const authSection = document.getElementById("authSection");
