@@ -138,7 +138,85 @@ const ShopApp = {
 
     return Object.values(groups);
   },
+  async manageEmployees() {
+    const container = document.getElementById("employeeManagement");
 
+    if (!container) return;
+
+    container.textContent = "Loading employees...";
+
+    try {
+      const result = await appwriteDatabases.listDocuments(
+        APPWRITE_DATABASE_ID,
+        APPWRITE_COLLECTIONS.employees
+      );
+
+      const employees = result.documents.filter(
+        employee =>
+          String(employee.Role).toLowerCase() === "employee"
+      );
+
+      container.innerHTML = "<h2>Employee Management</h2>";
+
+      if (employees.length === 0) {
+        container.textContent = "No employees registered yet.";
+        return;
+      }
+
+      employees.forEach(employee => {
+        const card = document.createElement("div");
+        card.style.padding = "12px";
+        card.style.margin = "10px 0";
+        card.style.border = "1px solid #ddd";
+        card.style.borderRadius = "8px";
+
+        const name = document.createElement("p");
+        name.textContent = "Name: " + (employee.Name || "Not provided");
+
+        const username = document.createElement("p");
+        username.textContent = "Username: " + (employee.Username || "");
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + employee.Status;
+
+        card.append(name, username, status);
+
+        if (String(employee.Status).toLowerCase() === "pending") {
+          ["Approved", "Rejected"].forEach(newStatus => {
+            const button = document.createElement("button");
+            button.textContent = newStatus;
+            button.style.marginRight = "10px";
+
+            button.addEventListener("click", async () => {
+              button.disabled = true;
+
+              try {
+                await appwriteDatabases.updateDocument(
+                  APPWRITE_DATABASE_ID,
+                  APPWRITE_COLLECTIONS.employees,
+                  employee.$id,
+                  { Status: newStatus }
+                );
+
+                await this.manageEmployees();
+              } catch (error) {
+                alert("Could not update employee: " + error.message);
+                button.disabled = false;
+              }
+            });
+
+            card.appendChild(button);
+          });
+        }
+
+        container.appendChild(card);
+      });
+
+    } catch (error) {
+      container.textContent =
+        "Could not load employees: " + error.message;
+    }
+  },
   updateDashboard() {
     const data = this.getData();
     const groups = this.getGroups(data.items);
