@@ -740,12 +740,17 @@ footer {
         >
 
         <label>Password</label>
-        <input
-          id="loginPassword"
-          type="password"
-          placeholder="Enter password"
-          required
-        >
+       <div class="password-wrapper">
+  <input
+    id="loginPassword"
+    type="password"
+    placeholder="Enter password"
+    required
+  >
+  <button type="button" onclick="togglePassword('loginPassword', this)">
+    Show
+  </button>
+</div>
 
         <button type="submit" class="auth-button">Login</button>
       </form>
@@ -787,22 +792,30 @@ footer {
         >
 
         <label>Password</label>
-        <input
-          id="signupPassword"
-          type="password"
-          minlength="8"
-          placeholder="Create password"
-          required
-        >
+        <div class="password-wrapper">
+  <input
+    id="loginPassword"
+    type="password"
+    placeholder="Enter password"
+    required
+  >
+  <button type="button" onclick="togglePassword('loginPassword', this)">
+    Show
+  </button>
+</div>
 
         <label>Confirm Password</label>
-        <input
-          id="confirmPassword"
-          type="password"
-          minlength="8"
-          placeholder="Confirm password"
-          required
-        >
+     <div class="password-wrapper">
+  <input
+    id="confirmPassword"
+    type="password"
+    placeholder="Confirm Password"
+    required
+  >
+  <button type="button" onclick="togglePassword('loginPassword', this)">
+    Show
+  </button>
+</div>
 
         <button type="submit" class="auth-button">Create Account</button>
       </form>
