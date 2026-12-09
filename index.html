@@ -894,6 +894,42 @@ footer {
   </p>
 
 </div>
+<!-- NEW PASSWORD SCREEN -->
+<div id="resetPasswordBox" hidden>
+
+  <h2>Create New Password</h2>
+
+  <p class="auth-subtitle">
+    Enter and confirm your new password.
+  </p>
+
+  <form id="resetPasswordForm">
+
+    <label>New Password</label>
+    <input
+      id="newPassword"
+      type="password"
+      minlength="8"
+      placeholder="Enter new password"
+      required
+    >
+
+    <label>Confirm New Password</label>
+    <input
+      id="confirmNewPassword"
+      type="password"
+      minlength="8"
+      placeholder="Confirm new password"
+      required
+    >
+
+    <button type="submit" class="auth-button">
+      Update Password
+    </button>
+
+  </form>
+
+</div>
 
     <p id="authMessage"></p>
 
