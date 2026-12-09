@@ -1066,9 +1066,8 @@ window.showLogin = function () {
       } else if (error.code === 401) {
         showMessage("Incorrect email or password.");
       } else {
-        showMessage("We couldn't sign you in. Please try again.");
-      }
-
+  showMessage(error.message || "Unknown login error.");
+}
     } finally {
       if (button) button.disabled = false;
     }
