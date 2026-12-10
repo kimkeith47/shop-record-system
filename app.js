@@ -164,8 +164,9 @@ const ShopApp = {
         const card = document.createElement("div");
         card.style.padding = "12px";
         card.style.margin = "10px 0";
-        card.style.border = "1px solid #ddd";
-        card.style.borderRadius = "8px";
+        card.style.border = "1px solid rgba(151,165,194,.12)";
+        card.style.borderRadius = "10px";
+        card.style.background = "rgba(12,18,32,.64)";
 
         const name = document.createElement("p");
         name.textContent = "Name: " + (employee.Name || "Not provided");
@@ -277,7 +278,7 @@ function setupPrintButton() {
       margin:0 0 16px;
       border:0;
       border-radius:9px;
-      background:#1769e0;
+      background:#d6ad55;
       color:white;
       font-size:15px;
       font-weight:bold;
@@ -298,7 +299,7 @@ function setupPrintButton() {
     ? `Print Newly Added Stock (${pending.length} barcodes)`
     : "No New Stock to Print";
 
-  button.style.background = pending.length ? "#1769e0" : "#9ca3af";
+  button.style.background = pending.length ? "#d6ad55" : "#697386";
   button.style.cursor = pending.length ? "pointer" : "not-allowed";
 }
 
@@ -421,15 +422,8 @@ function renderProducts() {
     ).length;
 
     return `
-      <details style="
-        background:white;
-        padding:12px;
-        margin-bottom:12px;
-        border:1px solid #ddd;
-        border-radius:10px;
-        overflow:hidden;
-      ">
-        <summary style="font-weight:bold;cursor:pointer;">
+      <details style="padding:12px;margin-bottom:12px;overflow:hidden;">
+        <summary style="font-weight:700;cursor:pointer;">
           ${escapeText(group.name)}
           ${escapeText(group.size || group.unit)}
           — ${available} in stock
@@ -541,55 +535,60 @@ document.addEventListener("DOMContentLoaded", () => {
 let salesCart = [];
 
 function setupSalesPage() {
-  const productSection = document.getElementById("productList")
-    ?.closest(".section");
+  const salesWorkspace = document.getElementById("salesWorkspace");
 
-  if (!productSection || document.getElementById("salesSection")) return;
+  if (!salesWorkspace || document.getElementById("salesSection")) return;
 
-  productSection.insertAdjacentHTML("afterend", `
-    <div class="section" id="salesSection">
-      <h3>New Sale</h3>
-      <p>Scan or enter each item's unique barcode.</p>
+  salesWorkspace.innerHTML = `
+    <div class="sales-layout" id="salesSection">
+      <div class="sales-panel">
+        <h3>New Sale</h3>
+        <p>Scan or enter each item's unique barcode.</p>
 
-      <form id="saleBarcodeForm">
+        <form id="saleBarcodeForm">
+          <label for="saleBarcode">Barcode</label>
+          <input
+            id="saleBarcode"
+            type="text"
+            placeholder="Enter or scan barcode"
+            autocomplete="off"
+            required
+          >
+          <button type="submit">Add Item to Basket</button>
+        </form>
+
+        <h3>Customer's Basket</h3>
+        <div id="saleBasket">No items added yet.</div>
+      </div>
+
+      <div class="sales-panel">
+        <h3 id="saleTotal">Total: UGX 0</h3>
+
+        <label for="saleAmountPaid">Amount Paid (UGX)</label>
         <input
-          id="saleBarcode"
-          type="text"
-          placeholder="Enter or scan barcode"
-          autocomplete="off"
-          required
-          style="width:100%;padding:14px;border:1px solid #ccc;border-radius:8px;"
+          id="saleAmountPaid"
+          type="number"
+          min="0"
+          placeholder="Enter amount paid"
         >
-        <button type="submit">Add Item to Basket</button>
-      </form>
 
-      <h3>Customer's Basket</h3>
-      <div id="saleBasket">No items added yet.</div>
+        <h3 id="saleChange">Change: UGX 0</h3>
 
-      <h3 id="saleTotal">Total: UGX 0</h3>
+        <button id="completeSaleButton" type="button">
+          Complete Sale
+        </button>
 
-      <label for="saleAmountPaid">Amount Paid (UGX)</label>
-      <input
-        id="saleAmountPaid"
-        type="number"
-        min="0"
-        placeholder="Enter amount paid"
-        style="width:100%;padding:14px;border:1px solid #ccc;border-radius:8px;"
-      >
+        <p id="saleMessage"></p>
 
-      <h3 id="saleChange">Change: UGX 0</h3>
-
-      <button id="completeSaleButton" type="button">
-        Complete One Sale
-      </button>
-
-      <p id="saleMessage"></p>
-
-      <hr>
-      <h3>Recent Sales</h3>
-      <div id="salesHistory">No sales recorded yet.</div>
+        <h3>Recent Sales</h3>
+        <div id="salesHistory">No sales recorded yet.</div>
+        <button class="secondary-button" type="button"
+          onclick="showWorkspace('salesHistoryPage')">
+          View Sales History
+        </button>
+      </div>
     </div>
-  `);
+  `;
 
   const barcodeForm = document.getElementById("saleBarcodeForm");
 
@@ -825,18 +824,22 @@ function completeSale() {
 
 function renderSalesHistory() {
   const history = document.getElementById("salesHistory");
-  if (!history) return;
+  const historyPage = document.getElementById("salesHistoryPageList");
 
   const data = ShopApp.getData();
   const sales = [...data.sales].reverse().slice(0, 10);
 
   if (!sales.length) {
-    history.textContent = "No sales recorded yet.";
+    if (history) history.textContent = "No sales recorded yet.";
+    if (historyPage) {
+      historyPage.className = "workspace-empty";
+      historyPage.textContent = "No recorded transactions yet.";
+    }
     return;
   }
 
-  history.innerHTML = sales.map(sale => `
-    <div style="padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px;">
+  const markup = sales.map(sale => `
+    <div style="padding:12px;border:1px solid rgba(151,165,194,.12);border-radius:10px;margin-bottom:10px;background:rgba(12,18,32,.64);">
       <strong>${escapeText(sale.receipt)}</strong>
       <p>${new Date(sale.date).toLocaleString()}</p>
       <p>Items: ${sale.items.length}</p>
@@ -845,6 +848,12 @@ function renderSalesHistory() {
       <p>Change: UGX ${Number(sale.change).toLocaleString()}</p>
     </div>
   `).join("");
+
+  if (history) history.innerHTML = markup;
+  if (historyPage) {
+    historyPage.className = "";
+    historyPage.innerHTML = markup;
+  }
 }
 
 // Start the Sales page after the existing page setup.
