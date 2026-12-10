@@ -1006,7 +1006,15 @@ window.showLogin = function () {
     event.preventDefault();
 
     const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
+const password = document.getElementById("loginPassword").value;
+const rememberMe = document.getElementById("rememberMe").checked;
+
+// Save or remove remembered username/email
+if (rememberMe) {
+  localStorage.setItem("rememberedLogin", email);
+} else {
+  localStorage.removeItem("rememberedLogin");
+}
     const button = event.submitter;
 
     if (!email || !password) {
