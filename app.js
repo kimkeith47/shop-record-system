@@ -1025,8 +1025,10 @@ if (rememberMe) {
     showMessage("Signing in...");
 
     try {
-      await appwriteAccount.createEmailPasswordSession(email, password);
-
+      await appwriteAccount.createEmailPasswordSession({
+  email: email,
+  password: password
+});
       const user = await appwriteAccount.get();
 
       const result = await appwriteDatabases.listDocuments(
