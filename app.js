@@ -1192,4 +1192,14 @@ window.togglePassword = function (inputId, button) {
     showing ? "Hide password" : "Show password"
   );
 };
+/* RESTORE REMEMBERED LOGIN */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const savedLogin = localStorage.getItem("rememberedLogin");
+
+  if (savedLogin) {
+    document.getElementById("loginEmail").value = savedLogin;
+    document.getElementById("rememberMe").checked = true;
+  }
+});
 
