@@ -1150,3 +1150,38 @@ window.showLogin = function () {
 
 });
 
+/* =====================================
+   SHOW / HIDE PASSWORD
+===================================== */
+
+window.togglePassword = function (inputId, button) {
+  const input = document.getElementById(inputId);
+
+  if (!input) return;
+
+  const showing = input.type === "password";
+
+  input.type = showing ? "text" : "password";
+
+  button.innerHTML = showing
+    ? `<svg viewBox="0 0 24 24" width="22" height="22"
+         fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+         <path d="M3 3l18 18"/>
+         <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+         <path d="M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a13 13 0 0 1-3.2 3.8"/>
+         <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1 0 2-.2 2.9-.5"/>
+       </svg>`
+    : `<svg viewBox="0 0 24 24" width="22" height="22"
+         fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+         <circle cx="12" cy="12" r="3"/>
+       </svg>`;
+
+  button.setAttribute(
+    "aria-label",
+    showing ? "Hide password" : "Show password"
+  );
+};
+
