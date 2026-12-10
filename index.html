@@ -837,117 +837,76 @@ footer {
 </div>
 
 
-    <!-- SIGN UP -->
-    <div id="signupBox" hidden>
-      <h2>Create Account</h2>
-      <p class="auth-subtitle">Register as an employee</p>
+   
+<!-- SIGN UP -->
+<div id="signupBox" hidden>
+  <h2>Create Account</h2>
+  <p class="auth-subtitle">Register as an employee</p>
 
-      <form id="signupForm">
-        <label>Full Name</label>
-        <input
-          id="signupName"
-          type="text"
-          placeholder="Enter full name"
-          required
-        >
+  <form id="signupForm">
+    <label>Full Name</label>
+    <input id="signupName" type="text"
+      placeholder="Enter full name" required>
 
-        <label>Username</label>
-        <input
-          id="signupUsername"
-          type="text"
-          placeholder="Choose a username"
-          required
-        >
+    <label>Username</label>
+    <input id="signupUsername" type="text"
+      placeholder="Choose a username" required>
 
-        <label>Email Address</label>
-        <input
-          id="signupEmail"
-          type="email"
-          placeholder="Enter email address"
-          required
-        >
-
-        <label>Password</label>
-        <div class="password-wrapper">
-  <input
-    id="signupPassword"
-    type="password"
-    placeholder="Create password"
-    required
-  >
-  <button type="button" onclick="togglePassword('signupPassword', this)">
-    Show
-  </button>
-</div>
-
-        <label>Confirm Password</label>
-     <div class="password-wrapper">
-  <input
-    id="confirmPassword"
-    type="password"
-    placeholder="Confirm password"
-    required
-  >
-  <button
-  type="button"
-  class="password-toggle"
-  onclick="togglePassword('signupPassword', this)"
-  aria-label="Show password"
->
-  <svg viewBox="0 0 24 24" width="22" height="22"
-       fill="none" stroke="currentColor" stroke-width="2"
-       stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
-    <circle cx="12" cy="12" r="3"/>
-  </svg>
-</button>
-
-        <button type="submit" class="auth-button">Create Account</button>
-      </form>
-<button
-  type="button"
-  class="google-auth-button"
-  onclick="signInWithGoogle()"
->
-  <img
-    src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png"
-    alt="Google"
-    class="google-icon"
-  >
-  Continue with Google
-</button>
-
-      <p class="auth-switch">
-        Already registered?
-        <button type="button" id="showLogin">Back to Login</button>
-      </p>
-    </div>
-<div id="forgotPasswordBox" hidden>
-  <h2>Reset Password</h2>
-  <p class="auth-subtitle">
-    Enter your registered email address. We'll send you a recovery link.
-  </p>
-
-  <form id="forgotPasswordForm">
     <label>Email Address</label>
-    <input
-      id="recoveryEmail"
-      type="email"
-      placeholder="Enter your registered email"
-      required
-    >
+    <input id="signupEmail" type="email"
+      placeholder="Enter email address" required>
 
-    <button type="submit" class="auth-button">
-      Send Recovery Link
-    </button>
+    <label>Password</label>
+    <div class="password-wrapper">
+      <input id="signupPassword" type="password"
+        placeholder="Create password" required>
+      <button type="button" class="password-toggle"
+        onclick="togglePassword('signupPassword', this)"
+        aria-label="Show password">
+        <svg viewBox="0 0 24 24" width="22" height="22"
+          fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <label>Confirm Password</label>
+    <div class="password-wrapper">
+      <input id="confirmPassword" type="password"
+        placeholder="Confirm password" required>
+      <button type="button" class="password-toggle"
+        onclick="togglePassword('confirmPassword', this)"
+        aria-label="Show password">
+        <svg viewBox="0 0 24 24" width="22" height="22"
+          fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <button type="submit" class="auth-button">Create Account</button>
   </form>
 
+  <div class="google-divider"><span>OR</span></div>
+
+  <button type="button" class="google-auth-button"
+    onclick="signInWithGoogle()">
+    <img
+      src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png"
+      alt="Google" class="google-icon">
+    Continue with Google
+  </button>
+
   <p class="auth-switch">
-    <button type="button" onclick="showLogin()">
-      Back to Login
-    </button>
+    Already registered?
+    <button type="button" id="showLogin">Back to Login</button>
   </p>
 </div>
+
 <!-- FORGOT PASSWORD -->
 <div id="forgotPasswordBox" hidden>
 
